@@ -2519,6 +2519,30 @@ ${W.join(`
 	let ce=!1;
 	async function H(y,M){
 		const B=M?.config||(0,n.loadNovelAiConfig)();
+		// 标签模式兜底：存量 prompt 为纯中文自然语言（旧帖）时，按生图规范调文本AI转成英文tag再送图（新帖生成时已直接写英文tag，不会触发）
+		if((B.promptComposeMode||"tags")!=="natural"&&typeof y=="string"){
+			try{
+				const cjk=(y.match(/[\u4e00-\u9fff]/g)||[]).length,lat=(y.match(/[A-Za-z]/g)||[]).length;
+				if(cjk>20&&cjk>lat){
+					const rules=(()=>{try{
+						const t=Ft.loadActivePreset?.()?.formatGuideDrawing?.tags;
+						if(!t)return"";
+						const tpl=String(t.camera||"")||Object.values(t).sort((a,b)=>String(b).length-String(a).length)[0]||"";
+						return tpl.split(/\r?\n/).map(l=>l.trim()).filter(l=>l.startsWith("#")).map(l=>l.replace(/^#+\s*/,"")).join("\n")
+					}catch{return""}})();
+					const sys="\u4F60\u662F\u751F\u56FE\u63D0\u793A\u8BCD\u8F6C\u6362\u5668\uFF1A\u628A\u7528\u6237\u7684\u4E2D\u6587\u753B\u9762\u63CF\u8FF0\u8F6C\u6210\u82F1\u6587Danbooru\u98CE\u683C\u6807\u7B7E\u4E32\u3002\u4E25\u683C\u9075\u5B88\u4EE5\u4E0B\u751F\u56FE\u89C4\u8303\uFF1A\n"+(rules||"\u53EA\u586B\u82F1\u6587Danbooru\u6807\u7B7E\uFF1B\u6309\u91CD\u8981\u6027\u6392\u5E8F\uFF1B\u6743\u91CD\u7528NAI\u8BED\u6CD5{tag}/[tag]\uFF1B\u6309\u753B\u9762\u53EF\u89C1\u6027\u53D6\u820D\uFF1B\u4E0D\u5199\u8D28\u91CF\u8BCD")+"\n\u8F93\u51FA\u8981\u6C42\uFF1A\u53EA\u8F93\u51FA\u4E00\u884C\u9017\u53F7\u5206\u9694\u7684\u82F1\u6587\u6807\u7B7E\uFF0C\u7981\u6B62\u89E3\u91CA\u3001YAML\u3001markdown";
+					const tr=await Ft.requestTextAi([{
+						role:"system",content:sys 
+					},{
+						role:"user",content:y.slice(0,800) 
+					}]);
+					let tx=String(tr?.choices?.[0]?.message?.content||"").trim().replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"").trim();
+					if(tx&&/[A-Za-z]/.test(tx))y=tx;
+				}
+			}catch(__t){
+				console.warn("[ImageGen] \u4E2D\u6587prompt\u8F6C\u6807\u7B7E\u5931\u8D25\uFF0C\u7528\u539F\u6587\u9001\u56FE",__t) 
+			}
+		}
 		const useBB=B.apiFormat==="baibai"&&B.baibaiEnabled===!0;
 		if(useBB){
 			if(!globalThis.STBaiBaiImage)throw new Error("\u67CF\u5B9D\u7ED8\u6269\u5C55\u672A\u52A0\u8F7D");
@@ -13549,7 +13573,7 @@ const handleSelect = (result: MusicSearchResult) => {\r
     </div>
 
     <!-- Input Area -->
-    <div class="chat-input">
+    <div class="chat-input" :style="keyboardInset > 0 ? { marginBottom: keyboardInset + 'px' } : null">
       <!-- Generating Indicator -->
       <Transition name="generating-fade">
         <div v-if="isRefreshing" class="generating-indicator">
@@ -13925,6 +13949,39 @@ const clearPendingQuote = () => {
   pendingQuote.value = null;
 };
 const messagesContainer = ref<HTMLElement | null>(null);
+// iOS 键盘适配：聚焦输入框时把消息列表滚到底部，并按键盘高度收窄可视区（纯滚动+padding，不位移整个手机）
+const keyboardInset = ref(0);
+let __kbRaf = 0;
+const isTextField = (el: EventTarget | null): boolean => {
+  if (!el || typeof (el as HTMLElement).tagName !== 'string') return false;
+  const t = String((el as HTMLElement).tagName).toUpperCase();
+  if (t === 'TEXTAREA') return true;
+  if (t !== 'INPUT') return false;
+  const ty = String((el as HTMLInputElement).type || 'text').toLowerCase();
+  return ['text', 'search', 'password', 'email', 'number', 'url', 'tel'].includes(ty);
+};
+const applyKeyboardInset = () => {
+  __kbRaf = 0;
+  const vv = (window as any).visualViewport;
+  const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+  const gap = vv ? Math.max(0, layout - vv.height) : 0;
+  keyboardInset.value = isTextField(document.activeElement) && gap > 120 ? Math.min(gap, layout * 0.6) : 0;
+  if (keyboardInset.value > 0) scrollToBottom();
+};
+const scheduleKeyboardInset = () => {
+  if (!__kbRaf) __kbRaf = requestAnimationFrame(applyKeyboardInset);
+};
+onMounted(() => {
+  scrollToBottom();
+  const vv = (window as any).visualViewport;
+  document.addEventListener('focusin', scheduleKeyboardInset, true);
+  document.addEventListener('focusout', scheduleKeyboardInset, true);
+  if (vv) {
+    vv.addEventListener('resize', scheduleKeyboardInset);
+    vv.addEventListener('scroll', scheduleKeyboardInset);
+  }
+  window.addEventListener('resize', scheduleKeyboardInset);
+});
 const isTyping = ref(false);
 const typingUser = ref<{ name: string; avatar: string } | null>(null);
 const showProfileModal = ref(false);
@@ -15137,6 +15194,15 @@ onUnmounted(() => {
   functionBarDragging.value = false;
   functionBarPointerDown.value = false;
   functionBarActivePointerId = null;
+  document.removeEventListener('focusin', scheduleKeyboardInset, true);
+  document.removeEventListener('focusout', scheduleKeyboardInset, true);
+  const vv = (window as any).visualViewport;
+  if (vv) {
+    vv.removeEventListener('resize', scheduleKeyboardInset);
+    vv.removeEventListener('scroll', scheduleKeyboardInset);
+  }
+  window.removeEventListener('resize', scheduleKeyboardInset);
+  if (__kbRaf) { cancelAnimationFrame(__kbRaf); __kbRaf = 0; }
 });
 <\/script>
 
@@ -41891,6 +41957,9 @@ const openTimeJumpModal = () => {
 
         <div v-else class="camera-gallery-grid">
           <div v-for="(item, index) in galleryItems" :key="\`\${item.url}_\${index}\`" class="camera-gallery-item">
+            <button v-if="item.prompt" class="camera-gallery-prompt" type="button" aria-label="\u67E5\u770B\u63D0\u793A\u8BCD" @click.stop="openGalleryPrompt(item)">
+              <i class="fas fa-tags"></i>
+            </button>
             <button class="camera-gallery-delete" type="button" aria-label="\u5220\u9664" @click.stop="handleDeleteGalleryItem(index)">
               <i class="fas fa-trash"></i>
             </button>
@@ -41899,6 +41968,24 @@ const openTimeJumpModal = () => {
             </div>
             <div class="camera-gallery-caption">{{ item.content }}</div>
           </div>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- Prompt Modal -->
+    <Transition name="fade">
+      <div v-if="galleryPromptOpen" class="camera-prompt-modal" @click.stop @click.self="closeGalleryPrompt">
+        <div class="camera-prompt-card">
+          <div class="camera-prompt-header">
+            <div class="camera-prompt-title">\u63D0\u793A\u8BCD</div>
+            <button class="camera-prompt-close" type="button" aria-label="\u5173\u95ED" @click="closeGalleryPrompt">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <pre class="camera-prompt-body">{{ galleryPromptText || '\u65E0\u63D0\u793A\u8BCD' }}</pre>
+          <button v-if="galleryPromptText" class="camera-prompt-copy" type="button" @click="copyGalleryPrompt">
+            <i class="fas fa-copy"></i> \u590D\u5236
+          </button>
         </div>
       </div>
     </Transition>
@@ -42123,6 +42210,7 @@ type CameraCharacterOption = {
 type CameraGalleryItem = {
   url: string;
   content: string;
+  prompt?: string;
 };
 
 const CHAT_CAMERA_GALLERY_KEY = 'phone_camera_gallery';
@@ -42138,6 +42226,9 @@ const selectedCharacterNames = ref<string[]>([]);
 
 const galleryOpen = ref(false);
 const galleryItems = ref<CameraGalleryItem[]>(loadGalleryFromChatVariables());
+
+const galleryPromptOpen = ref(false);
+const galleryPromptText = ref('');
 
 const isCurrentImageSaved = computed(() => {
   const url = String(generatedImageUrl.value || '').trim();
@@ -42327,6 +42418,43 @@ function openImagePreview(url: string): void {
   openPhoneImagePreview(url);
 }
 
+function openGalleryPrompt(item: CameraGalleryItem): void {
+  galleryPromptText.value = String(item?.prompt ?? '').trim();
+  galleryPromptOpen.value = true;
+}
+
+function closeGalleryPrompt(): void {
+  galleryPromptOpen.value = false;
+  galleryPromptText.value = '';
+}
+
+async function copyGalleryPrompt(): Promise<void> {
+  const text = galleryPromptText.value;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    toastr.success('\u5DF2\u590D\u5236\u63D0\u793A\u8BCD');
+  } catch {
+    toastr.warning('\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u957F\u6309\u9009\u4E2D\u6587\u672C\u590D\u5236');
+  }
+}
+
+async function resolveCameraPromptText(): Promise<string> {
+  try {
+    const prompt = cameraData.value?.prompt;
+    if (!isUsablePrompt(prompt)) return '';
+    const [{ buildPromptRequestByMode }, { loadNovelAiConfig }] = await Promise.all([
+      import('../../imageGen/novelai'),
+      import('../../imageGen/novelAiConfig'),
+    ]);
+    const cfg = loadNovelAiConfig();
+    return String(buildPromptRequestByMode(prompt, cfg.promptComposeMode).promptText ?? '').trim();
+  } catch (e) {
+    console.warn('[Camera] \u89E3\u6790\u63D0\u793A\u8BCD\u5931\u8D25(\u5FFD\u7565):', e);
+    return '';
+  }
+}
+
 function handlePreviewImage(): void {
   const url = String(generatedImageUrl.value || '').trim();
   if (!url) return;
@@ -42338,7 +42466,8 @@ function normalizeGalleryItem(input: unknown): CameraGalleryItem | null {
   const url = String((input as any).url ?? '').trim();
   if (!url) return null;
   const content = String((input as any).content ?? '').trim();
-  return { url, content };
+  const prompt = String((input as any).prompt ?? '').trim();
+  return prompt ? { url, content, prompt } : { url, content };
 }
 
 function loadGalleryFromChatVariables(): CameraGalleryItem[] {
@@ -42415,7 +42544,8 @@ async function handleSaveToGallery(): Promise<void> {
   const content = cameraImageText.value;
   isSavingToGallery.value = true;
   try {
-    const next = [{ url, content }, ...items];
+    const promptText = await resolveCameraPromptText();
+    const next = [{ url, content, ...(promptText ? { prompt: promptText } : {}) }, ...items];
     saveGalleryToChatVariables(next);
     galleryItems.value = next;
     toastr.success('\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93');
@@ -42630,6 +42760,118 @@ async function handleGenerateImage(): Promise<void> {
 
 .camera-gallery-delete:active {
   opacity: 0.75;
+}
+
+.camera-gallery-prompt {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.camera-gallery-prompt:active {
+  opacity: 0.75;
+}
+
+.camera-prompt-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 160;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.camera-prompt-card {
+  width: 100%;
+  max-width: 320px;
+  max-height: 70%;
+  border-radius: 18px;
+  padding: 14px 14px 12px;
+  background: rgba(24, 24, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.camera-prompt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.camera-prompt-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.camera-prompt-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.camera-prompt-close:active {
+  opacity: 0.7;
+}
+
+.camera-prompt-body {
+  margin: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 60px;
+}
+
+.camera-prompt-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.camera-prompt-copy:active {
+  opacity: 0.7;
 }
 
 .camera-loading-overlay {
@@ -53468,7 +53710,7 @@ onMounted(() => {\r
     </div>
 
     <!-- Input Area -->
-    <div class="chat-input">
+    <div class="chat-input" :style="keyboardInset > 0 ? { marginBottom: keyboardInset + 'px' } : null">
       <!-- Generating Indicator -->
       <Transition name="generating-fade">
         <div v-if="isRefreshing" class="generating-indicator">
@@ -53712,6 +53954,39 @@ const clearPendingQuote = () => {
   pendingQuote.value = null;
 };
 const messagesContainer = ref<HTMLElement | null>(null);
+// iOS 键盘适配：聚焦输入框时把消息列表滚到底部，并按键盘高度收窄可视区（纯滚动+padding，不位移整个手机）
+const keyboardInset = ref(0);
+let __kbRaf = 0;
+const isTextField = (el: EventTarget | null): boolean => {
+  if (!el || typeof (el as HTMLElement).tagName !== 'string') return false;
+  const t = String((el as HTMLElement).tagName).toUpperCase();
+  if (t === 'TEXTAREA') return true;
+  if (t !== 'INPUT') return false;
+  const ty = String((el as HTMLInputElement).type || 'text').toLowerCase();
+  return ['text', 'search', 'password', 'email', 'number', 'url', 'tel'].includes(ty);
+};
+const applyKeyboardInset = () => {
+  __kbRaf = 0;
+  const vv = (window as any).visualViewport;
+  const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+  const gap = vv ? Math.max(0, layout - vv.height) : 0;
+  keyboardInset.value = isTextField(document.activeElement) && gap > 120 ? Math.min(gap, layout * 0.6) : 0;
+  if (keyboardInset.value > 0) scrollToBottom();
+};
+const scheduleKeyboardInset = () => {
+  if (!__kbRaf) __kbRaf = requestAnimationFrame(applyKeyboardInset);
+};
+onMounted(() => {
+  scrollToBottom();
+  const vv = (window as any).visualViewport;
+  document.addEventListener('focusin', scheduleKeyboardInset, true);
+  document.addEventListener('focusout', scheduleKeyboardInset, true);
+  if (vv) {
+    vv.addEventListener('resize', scheduleKeyboardInset);
+    vv.addEventListener('scroll', scheduleKeyboardInset);
+  }
+  window.addEventListener('resize', scheduleKeyboardInset);
+});
 const isTyping = ref(false);
 const typingUser = ref<{ name: string; avatar: string } | null>(null);
 
@@ -54507,6 +54782,14 @@ const sendFileMessage = () => {
 
 onMounted(() => {
   scrollToBottom();
+  document.removeEventListener('focusin', scheduleKeyboardInset, true);
+  document.removeEventListener('focusout', scheduleKeyboardInset, true);
+  const vv0 = (window as any).visualViewport;
+  if (vv0) {
+    vv0.removeEventListener('resize', scheduleKeyboardInset);
+    vv0.removeEventListener('scroll', scheduleKeyboardInset);
+  }
+  window.removeEventListener('resize', scheduleKeyboardInset);
 });
 <\/script>
 
@@ -60825,7 +61108,7 @@ function or(a){
 	if(!a||typeof a!="object")return null;
 	const r=String(a.url??"").trim();
 	return r?{
-		url:r,content:String(a.content??"").trim() 
+		url:r,content:String(a.content??"").trim(),prompt:String(a.prompt??"").trim() 
 	}:null 
 }
 function ia(){
@@ -60848,7 +61131,7 @@ function Vt(a){
 		status:"exists",items:t 
 	};
 	const o=[{
-		url:n,content:r.content 
+		url:n,content:r.content,prompt:r.prompt||"" 
 	},...t];
 	return(function(s){
 		try{
@@ -60889,9 +61172,24 @@ function __phoneCollectPostImages(a){
 				}
 				if(!n)continue;
 				if(!/^(https?:|data:|blob:|tauri:)/i.test(n)&&("/"===n[0]||"./"===n.slice(0,2)))n=(globalThis.__phoneAbsUrl||(x=>x))(n);
-				if(n&&/^(https?:|data:|blob:|tauri:)/i.test(n))Vt({
-					url:n,content:String(r?.content||r?.title||"").slice(0,60)
-				});
+				if(n&&/^(https?:|data:|blob:|tauri:)/i.test(n)){
+					// 归集时顺手解析帖子 prompt（结构化对象按当前模式转文本，字符串原样），供图库查看提示词
+					let __pt="";
+					try{
+						const __src=r?.prompt;
+						if(typeof __src=="string")__pt=__src.trim();
+						else if(__src&&typeof __src=="object"){
+							let __md="tags";
+							try{
+								__md=(0,En.loadNovelAiConfig)().promptComposeMode||"tags" 
+							}catch{}
+							__pt=String((0,Fn.buildPromptRequestByMode)(__src,__md).promptText||"").trim() 
+						}
+					}catch(__e){}
+					Vt({
+						url:n,content:String(r?.content||r?.title||"").slice(0,60),prompt:__pt 
+					}) 
+				}
 			}catch(s){}
 		}
 	}catch(r){
@@ -71465,7 +71763,7 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
           </label>
         </div>
       </div>
-    `,H.querySelector("#auto-msg-confirm")?.addEventListener("click",()=>{const B=H.querySelector("#load-default-data")?.checked??!1,T=H.querySelector("#load-default-stickers")?.checked??!1,N=H.querySelector("#import-default-regex")?.checked??!0;try{localStorage.setItem("improved_phone_import_regex",String(N))}catch{}Vn(se),ce({loadData:B,loadStickers:T,importRegex:N})}),H.querySelector("#auto-msg-skip")?.addEventListener("click",()=>{Vn(se),ce({loadData:!1,loadStickers:!1,importRegex:R})})});le&&await go(),K&&await(async function(){try{const ce=getVariables({type:"character"})||{},H={...Te().get(ce,"phone_data")||{},user:$n.kQ,characters:$n.hg,randomAvatars:$n.I1,backgrounds:$n.sQ,music:$n.Og,map:$n.Tj,groups:$n.TN,fonts:$n.lG};Te().set(ce,"phone_data",H),await replaceVariables(ce,{type:"character"}),console.info("[Improved Phone] \u5DF2\u52A0\u8F7D\u9ED8\u8BA4\u6570\u636E")}catch(ce){console.error("[Improved Phone] \u52A0\u8F7D\u9ED8\u8BA4\u6570\u636E\u5931\u8D25:",ce)}})(),oe&&await(async function(){try{const ce=getVariables({type:"character"})||{};Te().set(ce,"phone_stickers",Pn),await replaceVariables(ce,{type:"character"}),console.info("[Improved Phone] \u5DF2\u52A0\u8F7D\u9ED8\u8BA4\u8868\u60C5\u5305")}catch(ce){console.error("[Improved Phone] \u52A0\u8F7D\u9ED8\u8BA4\u8868\u60C5\u5305\u5931\u8D25:",ce)}})()}else Or(a);const t=an(),{hostId:n,appRootId:o,styleRootId:s}=Kt(r),i=t.createElement("div");i.id=n,i.style.position="fixed",i.style.inset="0",i.style.zIndex="999999",i.style.pointerEvents="none",i.style.background="transparent",i.style.display="block",t.body.appendChild(i);const l=i.attachShadow({mode:"open"});(function(K){if(K.querySelector('link[href*="font-awesome"]')||K.querySelector('link[href*="fontawesome"]')||K.querySelector('link[href*="cdnjs.cloudflare.com/ajax/libs/font-awesome"]'))return;const oe=K.ownerDocument.createElement("link");oe.rel="stylesheet",oe.href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",K.appendChild(oe)})(l);const c=t.createElement("div");c.id=s,l.appendChild(c);const A=JT(document,c),p=t.createElement("div");p.id=o,r&&p.setAttribute("script_id",r),l.appendChild(p),ea({scriptId:r,hostDocument:t,hostElement:i,shadowRoot:l,appRoot:p,styleRoot:c}),pe.phone.show=!1;const C=(0,e.createApp)(YT);C.mount(p),A.syncNow();(function(root){try{var win=window,vv=win.visualViewport;var hostDoc=(root.host&&root.host.ownerDocument)||document;var raf=0,prevGap=!1,suppressed=!1,armedAt=0;var q=function(sel){return root.querySelector(sel)};var num=function(v){var n=parseFloat(v);return isNaN(n)?0:n};var ttIme=function(){try{var de=hostDoc.documentElement,cs=getComputedStyle(de);return Math.max(0,num(cs.getPropertyValue("--tt-ime-bottom"))-num(cs.getPropertyValue("--tt-inset-bottom")))}catch(e){return 0}};var typing=function(el){if(!el)return!1;if(el.isContentEditable)return!0;var t=String(el.tagName||"").toUpperCase();if(t==="TEXTAREA")return!0;if(t!=="INPUT")return!1;var ty=String(el.type||"text").toLowerCase();return["text","search","password","email","number","url","tel"].indexOf(ty)>=0};var apply=function(){raf=0;var wrap=q(".phone-wrapper");if(!wrap)return;var layout=Math.max(win.innerHeight||0,hostDoc.documentElement.clientHeight||0);var visual=vv?vv.height:layout;var vw=vv?vv.width:(win.innerWidth||layout);var gap=layout-visual;var ime=ttIme();var editing=typing(root.activeElement);var kb=Math.max(gap>120?gap:0,ime>120?ime:0);if(!kb&&editing&&!suppressed&&armedAt>0&&Date.now()>=armedAt){var est=Math.min(visual-320,Math.min(visual*0.48,Math.max(visual*0.34,vw*0.82)));kb=Math.max(0,est)}if(prevGap&&gap<=120){suppressed=!0;armedAt=0}prevGap=gap>120;if(!editing||kb<60){wrap.style.setProperty("--phone-kb","0px");return}var visibleBottom=gap>120?(vv.height+vv.offsetTop):(layout-Math.max(ime,0));var rect=wrap.getBoundingClientRect();var cur=num(wrap.style.getPropertyValue("--phone-kb"));var need=rect.bottom-visibleBottom+12;var next=Math.max(0,Math.min(cur+need,rect.top-8));wrap.style.setProperty("--phone-kb",next+"px")};var schedule=function(){if(!raf)raf=requestAnimationFrame(apply)};var reset=function(){raf=0;var w=q(".phone-wrapper");if(w)w.style.setProperty("--phone-kb","0px")};if(vv){vv.addEventListener("resize",schedule);vv.addEventListener("scroll",schedule)}win.addEventListener("resize",schedule);win.addEventListener("orientationchange",schedule);win.addEventListener("blur",function(){suppressed=!0;armedAt=0;reset()});hostDoc.addEventListener("visibilitychange",function(){if(hostDoc.hidden){suppressed=!0;armedAt=0;reset()}});root.addEventListener("focusin",function(ev){typing(ev.target)&&(suppressed=!1,armedAt=Date.now()+120),schedule()},!0);root.addEventListener("focusout",function(){suppressed=!0;armedAt=0,schedule()},!0);root.addEventListener("pointerdown",function(ev){typing(ev.target)&&(suppressed=!1,armedAt=Date.now()+120)},!0);root.addEventListener("dblclick",function(ev){try{ev.target&&ev.target.closest&&ev.target.closest(".phone-drag-btn")&&reset()}catch(e){}},!0);setInterval(function(){var wrap=q(".phone-wrapper");if(!wrap)return;typing(root.activeElement)?schedule():reset()},500)}catch(e){console.warn("[PhoneKB] init failed",e)}})(l);const{displaySettings:E,loadSettings:$}=(0,Cn.X)();$(),pe.phone.show=E.value.showOnInit;const O=ZT({scriptId:r,onClick:()=>{if(pe.phone.show){pe.phone.show=!1;return}try{window.dispatchEvent(new Event("aa-phone-reset"))}catch{}try{const W=l.querySelector(".phone-wrapper");W&&W.style.setProperty("--phone-kb","0px")}catch{}pe.phone.show=!0}});(0,e.watch)(()=>E.value.showFloatingButton,K=>{O.setEnabled(K)},{immediate:!0}),(0,e.watch)(()=>pe.phone.show,K=>{O.setPhoneVisible(K)},{immediate:!0}),window.addEventListener("pagehide",()=>{try{A.destroy()}catch{}try{O.dispose()}catch{}try{C.unmount()}catch{}try{i.remove()}catch{}ea(null)},{once:!0});const w="\u5220\u6700\u540E\u4E00\u5757";replaceScriptButtons([{name:"\u624B\u673A",visible:!0},{name:w,visible:!0},{name:"\u590D\u4F4D",visible:!0},{name:"\u5237\u65B0",visible:!0}]);const S=getButtonEvent("\u624B\u673A");eventOn(S,()=>{pe.phone.show=!pe.phone.show,console.log(`[Improved Phone] Toggled visibility: ${pe.phone.show}`)});const Z=getButtonEvent(w);eventOn(Z,async()=>{const K=getLastMessageId();if(K<0)return void toastr.warning("\u5F53\u524D\u6CA1\u6709\u53EF\u5220\u9664\u7684\u6D88\u606F\u697C\u5C42");let oe="";try{const M=getChatMessages(String(K));M&&M.length>0&&(oe=String(M[0]?.message||""))}catch(M){return console.error("[Improved Phone] Failed to load last message:",M),void toastr.error("\u8BFB\u53D6\u6700\u540E\u4E00\u5C42\u5931\u8D25")}const le=(function(M){const B=[],T=String(M||"");if(!T)return B;const N=[{type:"chat_history",regex:/<chat_history\b[^>]*>[\s\S]*?<\/chat_history>/g},{type:"phone_module",regex:/<phone_module\b[^>]*>[\s\S]*?<\/phone_module>/g}];for(const{type:P,regex:U}of N){let h;for(;(h=U.exec(T))!==null;){const d=typeof h.index=="number"?h.index:-1;if(d<0)continue;const b=String(h[0]||"");B.push({type:P,start:d,end:d+b.length,text:b})}U.lastIndex=0}return B.sort((P,U)=>P.start-U.start),B})(oe);if(le.length===0)return void toastr.warning("\u6700\u540E\u4E00\u5C42\u6CA1\u6709\u53EF\u5220\u9664\u7684\u624B\u673A\u5757\uFF08chat_history / phone_module / auto_payload\uFF09");const ce=!!(function(M){let B=String(M||"");return B?(B=B.replace(/<chat_history\b[^>]*>[\s\S]*?<\/chat_history>/g,""),B=B.replace(/<phone_module\b[^>]*>[\s\S]*?<\/phone_module>/g,""),B.trim()):""})(oe),H=le.length===1&&!ce,se=le[le.length-1],R=H?"\u5220\u9664\u8BE5\u697C\u5C42":"\u4EC5\u5220\u9664\u6700\u540E\u4E00\u5757",y=`${se.type}\uFF08${(function(M){const B=M.indexOf(">"),T=(B>=0?M.slice(0,B+1):M.slice(0,200)).replace(/\s+/g," ").trim(),N=T.match(/\btarget="([^"]+)"/),P=T.match(/\btype="([^"]+)"/),U=[];return N?.[1]&&U.push(`target=${N[1]}`),P?.[1]&&U.push(`type=${P[1]}`),U.length?U.join(", "):T})(se.text)}\uFF09`;if(await SillyTavern.callGenericPopup(`\u786E\u5B9A\u8981${R}\u5417\uFF1F\uFF08\u697C\u5C42 #${K}\uFF09
+    `,H.querySelector("#auto-msg-confirm")?.addEventListener("click",()=>{const B=H.querySelector("#load-default-data")?.checked??!1,T=H.querySelector("#load-default-stickers")?.checked??!1,N=H.querySelector("#import-default-regex")?.checked??!0;try{localStorage.setItem("improved_phone_import_regex",String(N))}catch{}Vn(se),ce({loadData:B,loadStickers:T,importRegex:N})}),H.querySelector("#auto-msg-skip")?.addEventListener("click",()=>{Vn(se),ce({loadData:!1,loadStickers:!1,importRegex:R})})});le&&await go(),K&&await(async function(){try{const ce=getVariables({type:"character"})||{},H={...Te().get(ce,"phone_data")||{},user:$n.kQ,characters:$n.hg,randomAvatars:$n.I1,backgrounds:$n.sQ,music:$n.Og,map:$n.Tj,groups:$n.TN,fonts:$n.lG};Te().set(ce,"phone_data",H),await replaceVariables(ce,{type:"character"}),console.info("[Improved Phone] \u5DF2\u52A0\u8F7D\u9ED8\u8BA4\u6570\u636E")}catch(ce){console.error("[Improved Phone] \u52A0\u8F7D\u9ED8\u8BA4\u6570\u636E\u5931\u8D25:",ce)}})(),oe&&await(async function(){try{const ce=getVariables({type:"character"})||{};Te().set(ce,"phone_stickers",Pn),await replaceVariables(ce,{type:"character"}),console.info("[Improved Phone] \u5DF2\u52A0\u8F7D\u9ED8\u8BA4\u8868\u60C5\u5305")}catch(ce){console.error("[Improved Phone] \u52A0\u8F7D\u9ED8\u8BA4\u8868\u60C5\u5305\u5931\u8D25:",ce)}})()}else Or(a);const t=an(),{hostId:n,appRootId:o,styleRootId:s}=Kt(r),i=t.createElement("div");i.id=n,i.style.position="fixed",i.style.inset="0",i.style.zIndex="999999",i.style.pointerEvents="none",i.style.background="transparent",i.style.display="block",t.body.appendChild(i);const l=i.attachShadow({mode:"open"});(function(K){if(K.querySelector('link[href*="font-awesome"]')||K.querySelector('link[href*="fontawesome"]')||K.querySelector('link[href*="cdnjs.cloudflare.com/ajax/libs/font-awesome"]'))return;const oe=K.ownerDocument.createElement("link");oe.rel="stylesheet",oe.href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",K.appendChild(oe)})(l);const c=t.createElement("div");c.id=s,l.appendChild(c);const A=JT(document,c),p=t.createElement("div");p.id=o,r&&p.setAttribute("script_id",r),l.appendChild(p),ea({scriptId:r,hostDocument:t,hostElement:i,shadowRoot:l,appRoot:p,styleRoot:c}),pe.phone.show=!1;const C=(0,e.createApp)(YT);C.mount(p),A.syncNow();const{displaySettings:E,loadSettings:$}=(0,Cn.X)();$(),pe.phone.show=E.value.showOnInit;const O=ZT({scriptId:r,onClick:()=>{if(pe.phone.show){pe.phone.show=!1;return}try{window.dispatchEvent(new Event("aa-phone-reset"))}catch{}try{const W=l.querySelector(".phone-wrapper");W&&W.style.setProperty("--phone-kb","0px")}catch{}pe.phone.show=!0}});(0,e.watch)(()=>E.value.showFloatingButton,K=>{O.setEnabled(K)},{immediate:!0}),(0,e.watch)(()=>pe.phone.show,K=>{O.setPhoneVisible(K)},{immediate:!0}),window.addEventListener("pagehide",()=>{try{A.destroy()}catch{}try{O.dispose()}catch{}try{C.unmount()}catch{}try{i.remove()}catch{}ea(null)},{once:!0});const w="\u5220\u6700\u540E\u4E00\u5757";replaceScriptButtons([{name:"\u624B\u673A",visible:!0},{name:w,visible:!0},{name:"\u590D\u4F4D",visible:!0},{name:"\u5237\u65B0",visible:!0}]);const S=getButtonEvent("\u624B\u673A");eventOn(S,()=>{pe.phone.show=!pe.phone.show,console.log(`[Improved Phone] Toggled visibility: ${pe.phone.show}`)});const Z=getButtonEvent(w);eventOn(Z,async()=>{const K=getLastMessageId();if(K<0)return void toastr.warning("\u5F53\u524D\u6CA1\u6709\u53EF\u5220\u9664\u7684\u6D88\u606F\u697C\u5C42");let oe="";try{const M=getChatMessages(String(K));M&&M.length>0&&(oe=String(M[0]?.message||""))}catch(M){return console.error("[Improved Phone] Failed to load last message:",M),void toastr.error("\u8BFB\u53D6\u6700\u540E\u4E00\u5C42\u5931\u8D25")}const le=(function(M){const B=[],T=String(M||"");if(!T)return B;const N=[{type:"chat_history",regex:/<chat_history\b[^>]*>[\s\S]*?<\/chat_history>/g},{type:"phone_module",regex:/<phone_module\b[^>]*>[\s\S]*?<\/phone_module>/g}];for(const{type:P,regex:U}of N){let h;for(;(h=U.exec(T))!==null;){const d=typeof h.index=="number"?h.index:-1;if(d<0)continue;const b=String(h[0]||"");B.push({type:P,start:d,end:d+b.length,text:b})}U.lastIndex=0}return B.sort((P,U)=>P.start-U.start),B})(oe);if(le.length===0)return void toastr.warning("\u6700\u540E\u4E00\u5C42\u6CA1\u6709\u53EF\u5220\u9664\u7684\u624B\u673A\u5757\uFF08chat_history / phone_module / auto_payload\uFF09");const ce=!!(function(M){let B=String(M||"");return B?(B=B.replace(/<chat_history\b[^>]*>[\s\S]*?<\/chat_history>/g,""),B=B.replace(/<phone_module\b[^>]*>[\s\S]*?<\/phone_module>/g,""),B.trim()):""})(oe),H=le.length===1&&!ce,se=le[le.length-1],R=H?"\u5220\u9664\u8BE5\u697C\u5C42":"\u4EC5\u5220\u9664\u6700\u540E\u4E00\u5757",y=`${se.type}\uFF08${(function(M){const B=M.indexOf(">"),T=(B>=0?M.slice(0,B+1):M.slice(0,200)).replace(/\s+/g," ").trim(),N=T.match(/\btarget="([^"]+)"/),P=T.match(/\btype="([^"]+)"/),U=[];return N?.[1]&&U.push(`target=${N[1]}`),P?.[1]&&U.push(`type=${P[1]}`),U.length?U.join(", "):T})(se.text)}\uFF09`;if(await SillyTavern.callGenericPopup(`\u786E\u5B9A\u8981${R}\u5417\uFF1F\uFF08\u697C\u5C42 #${K}\uFF09
 \u6700\u540E\u4E00\u5757\uFF1A${y}
 \u5F53\u524D\u5171 ${le.length} \u5757`,SillyTavern.POPUP_TYPE.CONFIRM,void 0,{okButton:"\u786E\u8BA4",cancelButton:"\u53D6\u6D88"})===SillyTavern.POPUP_RESULT.AFFIRMATIVE)try{if(H)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K}`);const M=(function(B,T){if(!T.length)return String(B||"");const N=T[T.length-1],P=String(B||"");let U=P.slice(0,N.start)+P.slice(N.end);return U=U.replace(/\n{3,}/g,`
 
