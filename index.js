@@ -13966,9 +13966,12 @@ const isTextField = (el: EventTarget | null): boolean => {
   return ['text', 'search', 'password', 'email', 'number', 'url', 'tel'].includes(ty);
 };
 const chatDetailEl = ref<HTMLElement | null>(null);
+// 手机 UI 在 Shadow DOM 内：document.activeElement 返回的是 shadow 宿主而非真实 input，
+// 必须用 focusin 事件的 composedPath()[0] 取真实焦点元素
+let __kbFocused: EventTarget | null = null;
 const applyKeyboardCover = () => {
   __kbRaf = 0;
-  const editing = isTextField(document.activeElement);
+  const editing = isTextField(__kbFocused) || isTextField(document.activeElement);
   const vv = (window as any).visualViewport;
   const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
   const gap = vv ? Math.max(0, Math.round(layout - vv.height)) : 0;
@@ -14006,11 +14009,19 @@ const applyKeyboardCover = () => {
 const scheduleKeyboardCover = () => {
   if (!__kbRaf) __kbRaf = requestAnimationFrame(applyKeyboardCover);
 };
+const handleFocusIn = (evt: Event) => {
+  try { __kbFocused = (evt.composedPath?.()[0] as EventTarget) || evt.target || null; } catch { __kbFocused = evt.target; }
+  scheduleKeyboardCover();
+};
+const handleFocusOut = () => {
+  __kbFocused = null;
+  scheduleKeyboardCover();
+};
 onMounted(() => {
   scrollToBottom();
   const vv = (window as any).visualViewport;
-  document.addEventListener('focusin', scheduleKeyboardCover, true);
-  document.addEventListener('focusout', scheduleKeyboardCover, true);
+  document.addEventListener('focusin', handleFocusIn, true);
+  document.addEventListener('focusout', handleFocusOut, true);
   if (vv) {
     vv.addEventListener('resize', scheduleKeyboardCover);
     vv.addEventListener('scroll', scheduleKeyboardCover);
@@ -14019,8 +14030,8 @@ onMounted(() => {
 });
 onUnmounted(() => {
   const vv = (window as any).visualViewport;
-  document.removeEventListener('focusin', scheduleKeyboardCover, true);
-  document.removeEventListener('focusout', scheduleKeyboardCover, true);
+  document.removeEventListener('focusin', handleFocusIn, true);
+  document.removeEventListener('focusout', handleFocusOut, true);
   if (vv) {
     vv.removeEventListener('resize', scheduleKeyboardCover);
     vv.removeEventListener('scroll', scheduleKeyboardCover);
@@ -15241,15 +15252,6 @@ onUnmounted(() => {
   functionBarDragging.value = false;
   functionBarPointerDown.value = false;
   functionBarActivePointerId = null;
-  document.removeEventListener('focusin', scheduleKeyboardInset, true);
-  document.removeEventListener('focusout', scheduleKeyboardInset, true);
-  const vv = (window as any).visualViewport;
-  if (vv) {
-    vv.removeEventListener('resize', scheduleKeyboardInset);
-    vv.removeEventListener('scroll', scheduleKeyboardInset);
-  }
-  window.removeEventListener('resize', scheduleKeyboardInset);
-  if (__kbRaf) { cancelAnimationFrame(__kbRaf); __kbRaf = 0; }
 });
 <\/script>
 
@@ -42595,7 +42597,8 @@ async function handleSaveToGallery(): Promise<void> {
     const next = [{ url, content, ...(promptText ? { prompt: promptText } : {}) }, ...items];
     saveGalleryToChatVariables(next);
     galleryItems.value = next;
-    toastr.success('\u5DF2\u4FDD\u5B58\u5230\u56FE\u5E93');
+    if (promptText) toastr.success('已存提示词(' + promptText.length + '字)');
+    else toastr.warning('已存图库，但该图无提示词');
   } catch (e) {
     console.error('[Camera] \u4FDD\u5B58\u5230\u56FE\u5E93\u5931\u8D25:', e);
     errorMessage.value = e instanceof Error ? e.message : '\u4FDD\u5B58\u5931\u8D25';
@@ -54018,9 +54021,12 @@ const isTextField = (el: EventTarget | null): boolean => {
   return ['text', 'search', 'password', 'email', 'number', 'url', 'tel'].includes(ty);
 };
 const chatDetailEl = ref<HTMLElement | null>(null);
+// 手机 UI 在 Shadow DOM 内：document.activeElement 返回的是 shadow 宿主而非真实 input，
+// 必须用 focusin 事件的 composedPath()[0] 取真实焦点元素
+let __kbFocused: EventTarget | null = null;
 const applyKeyboardCover = () => {
   __kbRaf = 0;
-  const editing = isTextField(document.activeElement);
+  const editing = isTextField(__kbFocused) || isTextField(document.activeElement);
   const vv = (window as any).visualViewport;
   const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
   const gap = vv ? Math.max(0, Math.round(layout - vv.height)) : 0;
@@ -54058,11 +54064,19 @@ const applyKeyboardCover = () => {
 const scheduleKeyboardCover = () => {
   if (!__kbRaf) __kbRaf = requestAnimationFrame(applyKeyboardCover);
 };
+const handleFocusIn = (evt: Event) => {
+  try { __kbFocused = (evt.composedPath?.()[0] as EventTarget) || evt.target || null; } catch { __kbFocused = evt.target; }
+  scheduleKeyboardCover();
+};
+const handleFocusOut = () => {
+  __kbFocused = null;
+  scheduleKeyboardCover();
+};
 onMounted(() => {
   scrollToBottom();
   const vv = (window as any).visualViewport;
-  document.addEventListener('focusin', scheduleKeyboardCover, true);
-  document.addEventListener('focusout', scheduleKeyboardCover, true);
+  document.addEventListener('focusin', handleFocusIn, true);
+  document.addEventListener('focusout', handleFocusOut, true);
   if (vv) {
     vv.addEventListener('resize', scheduleKeyboardCover);
     vv.addEventListener('scroll', scheduleKeyboardCover);
@@ -54071,8 +54085,8 @@ onMounted(() => {
 });
 onUnmounted(() => {
   const vv = (window as any).visualViewport;
-  document.removeEventListener('focusin', scheduleKeyboardCover, true);
-  document.removeEventListener('focusout', scheduleKeyboardCover, true);
+  document.removeEventListener('focusin', handleFocusIn, true);
+  document.removeEventListener('focusout', handleFocusOut, true);
   if (vv) {
     vv.removeEventListener('resize', scheduleKeyboardCover);
     vv.removeEventListener('scroll', scheduleKeyboardCover);
@@ -71853,7 +71867,7 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
 \u6700\u540E\u4E00\u5757\uFF1A${y}
 \u5F53\u524D\u5171 ${le.length} \u5757`,SillyTavern.POPUP_TYPE.CONFIRM,void 0,{okButton:"\u786E\u8BA4",cancelButton:"\u53D6\u6D88"})===SillyTavern.POPUP_RESULT.AFFIRMATIVE)try{if(H)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K}`);const M=(function(B,T){if(!T.length)return String(B||"");const N=T[T.length-1],P=String(B||"");let U=P.slice(0,N.start)+P.slice(N.end);return U=U.replace(/\n{3,}/g,`
 
-`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully."),console.log("[AA] version 1.0.8"),(function(){try{const W="1.0.8";try{toastr.info("AA 已加载 v"+W)}catch{}const K=document.querySelector(".phone-container");if(K&&!K.querySelector(".aa-ver-badge")){const oe=document.createElement("div");oe.className="aa-ver-badge",oe.textContent="v"+W,oe.style.cssText="position:absolute;top:2px;right:6px;z-index:9999;font-size:9px;line-height:1.2;color:rgba(255,255,255,0.55);background:rgba(0,0,0,0.25);border-radius:6px;padding:1px 5px;pointer-events:none;",K.appendChild(oe)}}catch(W){console.warn("[AA] ver badge fail:",W)}})()}
+`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully."),console.log("[AA] version 1.0.9"),(function(){try{const W="1.0.9";try{toastr.info("AA 已加载 v"+W)}catch{}let __bn=0;const __bi=setInterval(()=>{__bn++;const K=l.querySelector(".phone-container");if(!K){if(__bn>30)clearInterval(__bi);return}clearInterval(__bi);if(!K.querySelector(".aa-ver-badge")){const oe=t.createElement("div");oe.className="aa-ver-badge",oe.textContent="v"+W,oe.style.cssText="position:absolute;top:2px;right:6px;z-index:9999;font-size:9px;line-height:1.2;color:rgba(255,255,255,0.55);background:rgba(0,0,0,0.25);border-radius:6px;padding:1px 5px;pointer-events:none;",K.appendChild(oe)}},500)}catch(W){console.warn("[AA] ver badge fail:",W)}})()}
 (function(){if(globalThis.__aaErrHook)return;globalThis.__aaErrHook=1;const w=typeof window<"u"?window:globalThis;w.addEventListener("error",ev=>{try{const m="[AA]错误:"+(ev&&ev.message||ev)+(ev&&ev.filename?" @"+String(ev.filename).slice(-24)+":"+ev.lineno:"");(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});w.addEventListener("unhandledrejection",ev=>{try{const r=ev&&ev.reason,m="[AA]异常:"+(r&&r.message||r);(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});})();
 // 插件模式兜底：腳本注入 API 在插件上下文不存在，補空殼
 // ========== 插件模式：Slash Runner globals 兼容層 ==========
