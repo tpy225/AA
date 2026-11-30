@@ -13243,7 +13243,8 @@ const handleSelect = (result: MusicSearchResult) => {\r
 		version:3,sources:["webpack://./src/\u624B\u673A\u6539\u8FDBShadow/apps/Chat/ChatDetail.vue"],names:[],mappings:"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EA,yCACE,UAAW,CACX,WAAY,CACZ,gBAAiB,CACjB,aACF,CAEA,kDACE,YAAa,CACb,qBACF,CAEA,sDACE,cAAe,CACf,UAAW,CACX,iBAAkB,CAClB,eACF,CAEA,iCACE,iBAAkB,CAClB,eAAgB,CAChB,kBAAmB,CACnB,6BAA8B,CAC9B,qCACF,CAEA,mCACE,mBAAoB,CACpB,OAAQ,CACR,eACF,CAEA,6BACE,SAAU,CACV,UAAW,CACX,eAAgB,CAChB,iBAAkB,CAClB,8CACF,CAEA,0CACE,kBACF,CAEA,0CACE,oBACF,CAEA,0CACE,oBACF,CAEA,kCACE,QAEE,uBAAwB,CACxB,WACF,CACA,IACE,0BAA2B,CAC3B,WACF,CACF,CAEA,gCACE,GACE,0BAA2B,CAC3B,SACF,CACA,KACE,uBAAwB,CACxB,SACF,CACF,CAGA,wCACE,iBAAkB,CAClB,KAAM,CACN,MAAO,CACP,OAAQ,CACR,QAAS,CACT,0BAA8B,CAC9B,WAAY,CACZ,YAAa,CACb,kBAAmB,CACnB,sBACF,CAEA,gCACE,SAAU,CACV,eAAgB,CAChB,gBAAiB,CACjB,kBAAmB,CACnB,sCAA0C,CAC1C,eAAgB,CAChB,0CACF,CAEA,8BACE,GACE,oBAAqB,CACrB,SACF,CACA,KACE,kBAAmB,CACnB,SACF,CACF,CAEA,iCACE,YAAa,CACb,iBAAkB,CAClB,iBAAkB,CAClB,oDAAuD,CACvD,+BACF,CAEA,iCACE,UAAW,CACX,WAAY,CACZ,iBAAkB,CAClB,kBAAmB,CACnB,sBAAuB,CACvB,qCAAyC,CACzC,qBAAsB,CACtB,0BACF,CAEA,+BACE,cAAe,CACf,eAAgB,CAChB,UAAW,CACX,iBACF,CAEA,kCACE,mBAAoB,CACpB,kBAAmB,CACnB,OAAQ,CACR,cAAe,CACf,UAAW,CACX,cAAe,CACf,sCAA0C,CAC1C,gBAAiB,CACjB,kBAAmB,CACnB,qCACF,CAEA,oCACE,aAAc,CACd,cACF,CAEA,wCACE,aAAc,CACd,eACF,CAEA,mCACE,YAAa,CACb,kBAAmB,CACnB,sBAAuB,CACvB,cAAe,CACf,UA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",sourcesContent:[`<template>
   <div
     class="chat-detail"
-    :class="{ 'chat-custom-css-enabled': chatCssActive }"
+    ref="chatDetailEl"
+    :class="{ 'chat-custom-css-enabled': chatCssActive, 'kb-cover-mode': keyboardCoverMode }"
     :style="chatInfo?.chatBg ? { backgroundImage: \`url(\${chatInfo.chatBg})\` } : {}"
   >
     <!-- Header -->
@@ -13573,7 +13574,7 @@ const handleSelect = (result: MusicSearchResult) => {\r
     </div>
 
     <!-- Input Area -->
-    <div class="chat-input" :style="keyboardInset > 0 ? { marginBottom: keyboardInset + 'px' } : null">
+    <div class="chat-input">
       <!-- Generating Indicator -->
       <Transition name="generating-fade">
         <div v-if="isRefreshing" class="generating-indicator">
@@ -13949,9 +13950,21 @@ const clearPendingQuote = () => {
   pendingQuote.value = null;
 };
 const messagesContainer = ref<HTMLElement | null>(null);
-// iOS 键盘适配：聚焦输入框时把消息列表滚到底部，并按键盘高度收窄可视区（纯滚动+padding，不位移整个手机）
+// iOS 键盘适配（弹窗方案）：仅 iOS 触屏设备生效——聚焦输入框时把整个聊天详情页提升为
+// fixed 全屏弹层（cover 手机框），按 visualViewport 键盘高度压其可视高度，失焦还原。
+// 非触屏（桌面/安卓可正常滚动）不做任何处理。
+const keyboardCoverMode = ref(false);
 const keyboardInset = ref(0);
 let __kbRaf = 0;
+const isIosTouch = (() => {
+  try {
+    const ua = navigator.userAgent || '';
+    const isIpadOs = /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+    return /iPhone|iPod/.test(ua) || isIpadOs;
+  } catch {
+    return false;
+  }
+})();
 const isTextField = (el: EventTarget | null): boolean => {
   if (!el || typeof (el as HTMLElement).tagName !== 'string') return false;
   const t = String((el as HTMLElement).tagName).toUpperCase();
@@ -13960,27 +13973,68 @@ const isTextField = (el: EventTarget | null): boolean => {
   const ty = String((el as HTMLInputElement).type || 'text').toLowerCase();
   return ['text', 'search', 'password', 'email', 'number', 'url', 'tel'].includes(ty);
 };
-const applyKeyboardInset = () => {
+const chatDetailEl = ref<HTMLElement | null>(null);
+const applyKeyboardCover = () => {
   __kbRaf = 0;
+  if (!isIosTouch) return;
+  const editing = isTextField(document.activeElement);
   const vv = (window as any).visualViewport;
   const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
   const gap = vv ? Math.max(0, layout - vv.height) : 0;
-  keyboardInset.value = isTextField(document.activeElement) && gap > 120 ? Math.min(gap, layout * 0.6) : 0;
-  if (keyboardInset.value > 0) scrollToBottom();
+  const active = editing || (keyboardCoverMode.value && gap > 120);
+  if (!active) {
+    if (keyboardCoverMode.value) {
+      keyboardCoverMode.value = false;
+      keyboardInset.value = 0;
+      const el = chatDetailEl.value;
+      if (el) { el.style.position = ''; el.style.top = ''; el.style.left = ''; el.style.right = ''; el.style.bottom = ''; el.style.width = ''; el.style.height = ''; el.style.zIndex = ''; el.style.marginTop = ''; el.style.paddingTop = ''; }
+    }
+    return;
+  }
+  keyboardCoverMode.value = true;
+  keyboardInset.value = gap > 120 ? Math.min(gap, layout * 0.6) : 0;
+  const el = chatDetailEl.value;
+  if (el) {
+    el.style.position = 'fixed';
+    el.style.top = '0px';
+    el.style.left = '0px';
+    el.style.right = '0px';
+    el.style.bottom = keyboardInset.value > 0 ? keyboardInset.value + 'px' : '0px';
+    el.style.width = 'auto';
+    el.style.height = 'auto';
+    el.style.zIndex = '99999';
+    el.style.marginTop = '0px';
+    el.style.paddingTop = '24px';
+  }
+  scrollToBottom();
 };
-const scheduleKeyboardInset = () => {
-  if (!__kbRaf) __kbRaf = requestAnimationFrame(applyKeyboardInset);
+const scheduleKeyboardCover = () => {
+  if (!__kbRaf) __kbRaf = requestAnimationFrame(applyKeyboardCover);
 };
 onMounted(() => {
   scrollToBottom();
+  if (!isIosTouch) return;
   const vv = (window as any).visualViewport;
-  document.addEventListener('focusin', scheduleKeyboardInset, true);
-  document.addEventListener('focusout', scheduleKeyboardInset, true);
+  document.addEventListener('focusin', scheduleKeyboardCover, true);
+  document.addEventListener('focusout', scheduleKeyboardCover, true);
   if (vv) {
-    vv.addEventListener('resize', scheduleKeyboardInset);
-    vv.addEventListener('scroll', scheduleKeyboardInset);
+    vv.addEventListener('resize', scheduleKeyboardCover);
+    vv.addEventListener('scroll', scheduleKeyboardCover);
   }
-  window.addEventListener('resize', scheduleKeyboardInset);
+  window.addEventListener('resize', scheduleKeyboardCover);
+});
+onUnmounted(() => {
+  if (!isIosTouch) return;
+  const vv = (window as any).visualViewport;
+  document.removeEventListener('focusin', scheduleKeyboardCover, true);
+  document.removeEventListener('focusout', scheduleKeyboardCover, true);
+  if (vv) {
+    vv.removeEventListener('resize', scheduleKeyboardCover);
+    vv.removeEventListener('scroll', scheduleKeyboardCover);
+  }
+  window.removeEventListener('resize', scheduleKeyboardCover);
+  if (__kbRaf) { cancelAnimationFrame(__kbRaf); __kbRaf = 0; }
+  keyboardCoverMode.value = false;
 });
 const isTyping = ref(false);
 const typingUser = ref<{ name: string; avatar: string } | null>(null);
@@ -53512,7 +53566,8 @@ onMounted(() => {\r
 		version:3,sources:["webpack://./src/\u624B\u673A\u6539\u8FDBShadow/apps/Chat/GroupChatDetail.vue"],names:[],mappings:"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A,kDACE,YAAa,CACb,qBACF,CAEA,sDACE,cAAe,CACf,UAAW,CACX,iBAAkB,CAClB,eACF,CAEA,iCACE,iBAAkB,CAClB,eAAgB,CAChB,kBAAmB,CACnB,6BAA8B,CAC9B,qCACF,CAEA,mCACE,mBAAoB,CACpB,OAAQ,CACR,eACF,CAEA,6BACE,SAAU,CACV,UAAW,CACX,eAAgB,CAChB,iBAAkB,CAClB,8CACF,CAEA,0CACE,kBACF,CAEA,0CACE,oBACF,CAEA,0CACE,oBACF,CAEA,kCACE,QAEE,uBAAwB,CACxB,WACF,CACA,IACE,0BAA2B,CAC3B,WACF,CACF,CAEA,gCACE,GACE,0BAA2B,CAC3B,SACF,CACA,KACE,uBAAwB,CACxB,SACF,CACF,CAGA,+BACE,YAAa,CACb,4BAA6B,CAC7B,gBAAiB,CACjB,iCAAqC,CACrC,qCAAyC,CACzC,0BACF,CAEA,gCACE,YAAa,CACb,qBAAsB,CACtB,kBAAmB,CACnB,sBAAuB,CACvB,OAAQ,CACR,UAAW,CACX,WAAY,CACZ,WAAY,CACZ,iBAAkB,CAClB,cAAe,CACf,mBAAoB,CACpB,aACF,CAEA,sCACE,gCACF,CAEA,uCACE,gCAAoC,CACpC,aACF,CAEA,kCACE,cAAe,CACf,UACF,CAEA,yCACE,aACF,CAEA,qCACE,cAAe,CACf,UAAW,CACX,kBACF,CAEA,4CACE,aACF,CAEA,yCACE,WAAY,CACZ,kBAAmB,CACnB,mBACF,CAGA,iCACE,gBAAiB,CACjB,eAAgB,CAChB,iCAAqC,CACrC,qCAAyC,CACzC,WACF,CAEA,+BACE,YAAa,CACb,mCAAqC,CACrC,OACF,CAEA,+BACE,cAAe,CACf,iBAAkB,CAClB,eAAgB,CAChB,cAAe,CACf,yBAA0B,CAC1B,kBAAmB,CACnB,YAAa,CACb,kBAAmB,CACnB,sBACF,CAEA,qCACE,oBACF,CAEA,mCACE,UAAW,CACX,WAAY,CACZ,gBACF,CAGA,qCACE,gBAAiB,CACjB,UAAW,CACX,cACF,CAEA,sDACE,aAAc,CACd,gBAAiB,CACjB,eAAgB,CAChB,gCAAiC,CACjC,iBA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",sourcesContent:[`<template>
   <div
     class="chat-detail"
-    :class="{ 'chat-custom-css-enabled': chatCssActive }"
+    ref="chatDetailEl"
+    :class="{ 'chat-custom-css-enabled': chatCssActive, 'kb-cover-mode': keyboardCoverMode }"
     :style="currentChat?.chatBg ? { backgroundImage: \`url(\${currentChat.chatBg})\` } : {}"
   >
     <!-- Header -->
@@ -53954,9 +54009,21 @@ const clearPendingQuote = () => {
   pendingQuote.value = null;
 };
 const messagesContainer = ref<HTMLElement | null>(null);
-// iOS 键盘适配：聚焦输入框时把消息列表滚到底部，并按键盘高度收窄可视区（纯滚动+padding，不位移整个手机）
+// iOS 键盘适配（弹窗方案）：仅 iOS 触屏设备生效——聚焦输入框时把整个聊天详情页提升为
+// fixed 全屏弹层（cover 手机框），按 visualViewport 键盘高度压其可视高度，失焦还原。
+// 非触屏（桌面/安卓可正常滚动）不做任何处理。
+const keyboardCoverMode = ref(false);
 const keyboardInset = ref(0);
 let __kbRaf = 0;
+const isIosTouch = (() => {
+  try {
+    const ua = navigator.userAgent || '';
+    const isIpadOs = /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+    return /iPhone|iPod/.test(ua) || isIpadOs;
+  } catch {
+    return false;
+  }
+})();
 const isTextField = (el: EventTarget | null): boolean => {
   if (!el || typeof (el as HTMLElement).tagName !== 'string') return false;
   const t = String((el as HTMLElement).tagName).toUpperCase();
@@ -53965,27 +54032,68 @@ const isTextField = (el: EventTarget | null): boolean => {
   const ty = String((el as HTMLInputElement).type || 'text').toLowerCase();
   return ['text', 'search', 'password', 'email', 'number', 'url', 'tel'].includes(ty);
 };
-const applyKeyboardInset = () => {
+const chatDetailEl = ref<HTMLElement | null>(null);
+const applyKeyboardCover = () => {
   __kbRaf = 0;
+  if (!isIosTouch) return;
+  const editing = isTextField(document.activeElement);
   const vv = (window as any).visualViewport;
   const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
   const gap = vv ? Math.max(0, layout - vv.height) : 0;
-  keyboardInset.value = isTextField(document.activeElement) && gap > 120 ? Math.min(gap, layout * 0.6) : 0;
-  if (keyboardInset.value > 0) scrollToBottom();
+  const active = editing || (keyboardCoverMode.value && gap > 120);
+  if (!active) {
+    if (keyboardCoverMode.value) {
+      keyboardCoverMode.value = false;
+      keyboardInset.value = 0;
+      const el = chatDetailEl.value;
+      if (el) { el.style.position = ''; el.style.top = ''; el.style.left = ''; el.style.right = ''; el.style.bottom = ''; el.style.width = ''; el.style.height = ''; el.style.zIndex = ''; }
+    }
+    return;
+  }
+  keyboardCoverMode.value = true;
+  keyboardInset.value = gap > 120 ? Math.min(gap, layout * 0.6) : 0;
+  const el = chatDetailEl.value;
+  if (el) {
+    el.style.position = 'fixed';
+    el.style.top = '0px';
+    el.style.left = '0px';
+    el.style.right = '0px';
+    el.style.bottom = keyboardInset.value > 0 ? keyboardInset.value + 'px' : '0px';
+    el.style.width = 'auto';
+    el.style.height = 'auto';
+    el.style.zIndex = '99999';
+    el.style.marginTop = '0px';
+    el.style.paddingTop = '24px';
+  }
+  scrollToBottom();
 };
-const scheduleKeyboardInset = () => {
-  if (!__kbRaf) __kbRaf = requestAnimationFrame(applyKeyboardInset);
+const scheduleKeyboardCover = () => {
+  if (!__kbRaf) __kbRaf = requestAnimationFrame(applyKeyboardCover);
 };
 onMounted(() => {
   scrollToBottom();
+  if (!isIosTouch) return;
   const vv = (window as any).visualViewport;
-  document.addEventListener('focusin', scheduleKeyboardInset, true);
-  document.addEventListener('focusout', scheduleKeyboardInset, true);
+  document.addEventListener('focusin', scheduleKeyboardCover, true);
+  document.addEventListener('focusout', scheduleKeyboardCover, true);
   if (vv) {
-    vv.addEventListener('resize', scheduleKeyboardInset);
-    vv.addEventListener('scroll', scheduleKeyboardInset);
+    vv.addEventListener('resize', scheduleKeyboardCover);
+    vv.addEventListener('scroll', scheduleKeyboardCover);
   }
-  window.addEventListener('resize', scheduleKeyboardInset);
+  window.addEventListener('resize', scheduleKeyboardCover);
+});
+onUnmounted(() => {
+  if (!isIosTouch) return;
+  const vv = (window as any).visualViewport;
+  document.removeEventListener('focusin', scheduleKeyboardCover, true);
+  document.removeEventListener('focusout', scheduleKeyboardCover, true);
+  if (vv) {
+    vv.removeEventListener('resize', scheduleKeyboardCover);
+    vv.removeEventListener('scroll', scheduleKeyboardCover);
+  }
+  window.removeEventListener('resize', scheduleKeyboardCover);
+  if (__kbRaf) { cancelAnimationFrame(__kbRaf); __kbRaf = 0; }
+  keyboardCoverMode.value = false;
 });
 const isTyping = ref(false);
 const typingUser = ref<{ name: string; avatar: string } | null>(null);
@@ -54782,14 +54890,6 @@ const sendFileMessage = () => {
 
 onMounted(() => {
   scrollToBottom();
-  document.removeEventListener('focusin', scheduleKeyboardInset, true);
-  document.removeEventListener('focusout', scheduleKeyboardInset, true);
-  const vv0 = (window as any).visualViewport;
-  if (vv0) {
-    vv0.removeEventListener('resize', scheduleKeyboardInset);
-    vv0.removeEventListener('scroll', scheduleKeyboardInset);
-  }
-  window.removeEventListener('resize', scheduleKeyboardInset);
 });
 <\/script>
 
@@ -58491,7 +58591,7 @@ ${BOARDS.map(b=>`- ${b.name}(${b.id})：${b.desc}`).join("\n")}
 					// 收进共享图库（相机/相册），供百宝汇查看
 					try{
 						const add=globalThis.__phoneAddToGallery;
-						if(typeof add==="function"&&post.imageUrl)add({url:String(post.imageUrl),content:String(post.title||post.content||"").slice(0,60)});
+						if(typeof add==="function"&&post.imageUrl)add({url:String(post.imageUrl),content:String(post.title||post.content||"").slice(0,60),prompt:String(pt||"")});
 					}catch(ge){console.warn("[NightCity] 写入图库失败(忽略):",ge);}
 					toastr.success("生图完成");
 				}catch(e){
@@ -63552,7 +63652,7 @@ const jm=(0,Ye.A)(Tm,[["__scopeId","data-v-63adae68"]]),Ym={
 					}),J=F.startsWith("data:image/")?await(0,tt.uploadImageDataUrlToSillyTavern)(F,{
 						characterName:t.userName 
 					}):F;x.imageUrl=J,Vt({
-					url:J,content:String(x.content||"").slice(0,60) 
+					url:J,content:String(x.content||"").slice(0,60),prompt:String(j||"") 
 				}),await Ta("dynamicHome",t.userName,l.value)||console.warn("[Profile] \u672A\u627E\u5230 dynamicHome \u539F\u697C\u5C42\uFF0C\u751F\u56FE\u7ED3\u679C\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u751F\u56FE\u5B8C\u6210") 
 				}catch(F){
 					console.error("[Profile] \u751F\u56FE\u5931\u8D25:",F),toastr.error("\u751F\u56FE\u5931\u8D25: "+(F instanceof Error?F.message:"\u672A\u77E5\u9519\u8BEF")) 
@@ -64574,7 +64674,7 @@ const T0=(0,Ye.A)(I0,[["__scopeId","data-v-0076818b"]]),j0={
 					}),ie=ee.startsWith("data:image/")?await(0,tt.uploadImageDataUrlToSillyTavern)(ee,{
 						characterName:String(ve.name||"") 
 					}):ee;ve.imageUrl=ie,Vt({
-						url:ie,content:String(ve.content||"").slice(0,60) 
+						url:ie,content:String(ve.content||"").slice(0,60),prompt:String(L||"") 
 					}),await dt("dynamic",ge)||console.warn("[Dynamic] \u672A\u627E\u5230 dynamic \u539F\u697C\u5C42\uFF0C\u751F\u56FE\u7ED3\u679C\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u751F\u56FE\u5B8C\u6210") 
 				}catch(ee){
 					console.error("[Dynamic] \u751F\u56FE\u5931\u8D25:",ee),toastr.error("\u751F\u56FE\u5931\u8D25: "+(ee instanceof Error?ee.message:"\u672A\u77E5\u9519\u8BEF")) 
@@ -65863,7 +65963,7 @@ const ux=(0,Ye.A)(gx,[["__scopeId","data-v-7485b218"]]),fx={
 							bbStructured:M.__structured,bbMode:M.__mode, config:se,referenceImages:B 
 						}),P=N.startsWith("data:image/")?await(0,tt.uploadImageDataUrlToSillyTavern)(N,{
 							characterName:String(ce.name||"") 
-						}):N;ce.image=P,await dt("liveList",H)||console.warn("[LiveList] \u672A\u627E\u5230 liveList \u539F\u697C\u5C42\uFF0C\u5C01\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u5C01\u9762\u5DF2\u66F4\u65B0") 
+						}):N;ce.image=P,await dt("liveList",H)||console.warn("[LiveList] \u672A\u627E\u5230 liveList \u539F\u697C\u5C42\uFF0C\u5C01\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u5C01\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.__phoneAddToGallery;if(typeof $t==="function"&&P)$t({url:String(P),content:String(ce.title||ce.name||"").slice(0,60),prompt:String(M||"")})}catch($t){} 
 					}catch(N){
 						console.error("[LiveList] \u751F\u56FE\u5931\u8D25:",N),toastr.error("\u751F\u56FE\u5931\u8D25: "+(N instanceof Error?N.message:"\u672A\u77E5\u9519\u8BEF")) 
 					}finally{
@@ -66076,7 +66176,7 @@ const qx=(0,Ye.A)(Px,[["__scopeId","data-v-9aadda54"]]),_x={
 						bbStructured:u.__structured,bbMode:u.__mode, config:d,referenceImages:G 
 					}),v=q.startsWith("data:image/")?await(0,tt.uploadImageDataUrlToSillyTavern)(q,{
 						characterName:t.streamerName||i.value.streamer 
-					}):q;i.value.image=v,await Ta("live",t.streamerName||i.value.streamer,i.value)||console.warn("[LiveRoom] \u672A\u627E\u5230 live \u539F\u697C\u5C42\uFF0C\u753B\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u753B\u9762\u5DF2\u66F4\u65B0") 
+					}):q;i.value.image=v,await Ta("live",t.streamerName||i.value.streamer,i.value)||console.warn("[LiveRoom] \u672A\u627E\u5230 live \u539F\u697C\u5C42\uFF0C\u753B\u9762\u66F4\u65B0\u4E0D\u4F1A\u6301\u4E45\u5316"),toastr.success("\u753B\u9762\u5DF2\u66F4\u65B0");try{const $t=globalThis.__phoneAddToGallery;if(typeof $t==="function"&&v)$t({url:String(v),content:String(i.value.title||i.value.streamer||"").slice(0,60),prompt:String(u||"")})}catch($t){} 
 				}catch(q){
 					console.error("[LiveRoom] \u751F\u56FE\u5931\u8D25:",q),toastr.error("\u751F\u56FE\u5931\u8D25: "+(q instanceof Error?q.message:"\u672A\u77E5\u9519\u8BEF")) 
 				}finally{
