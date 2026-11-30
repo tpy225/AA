@@ -1,5 +1,3 @@
-console.log("[AA] bundle top-level executing, build=marker1");
-try{setTimeout(function(){try{globalThis.toastr&&globalThis.toastr.info("[AA] 小手機 bundle 已載入執行")}catch(e){}},3000)}catch(e){}
 /**
  * @license
  * Lodash <https://lodash.com/>
