@@ -2534,7 +2534,7 @@ ${W.join(`
 					},{
 						role:"user",content:y.slice(0,800) 
 					}]);
-					let tx=String(tr?.choices?.[0]?.message?.content||"").trim().replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"").trim();
+					let tx=String(tr?.content||"").trim().replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"").trim();
 					if(tx&&/[A-Za-z]/.test(tx))y=tx;
 				}
 			}catch(__t){
@@ -2581,7 +2581,7 @@ ${W.join(`
 				const cjk=(String(y).match(/[\u4e00-\u9fff]/g)||[]).length, lat=(String(y).match(/[A-Za-z]/g)||[]).length;
 				if(cjk>20&&cjk>lat){ // 旧帖纯中文描述：走一次文本AI转译成英文tag
 					const tr=await Ft.requestTextAi([{role:"system",content:"\u4f60\u662f\u751f\u56fe\u63d0\u793a\u8bcd\u8f6c\u8bd1\u5668\u3002\u628a\u7528\u6237\u7684\u4e2d\u6587\u753b\u9762\u63cf\u8ff0\u8f6c\u6210\u82f1\u6587Danbooru\u98ce\u683c\u6807\u7b7e\uff0c\u9017\u53f7\u5206\u9694\uff0c\u4e0d\u5199\u53e5\u5b50\u4e0d\u89e3\u91ca\uff0c\u4e0d\u52a0\u8d28\u91cf\u8bcd\uff0c\u53ea\u8f93\u51fa\u6807\u7b7e"},{role:"user",content:String(y).slice(0,800)}],void 0,"dynamic");
-					const tx=String(tr?.choices?.[0]?.message?.content||"").trim();
+					const tx=String(tr?.content||"").trim();
 					if(tx&&lat===0)bbBase=tx;
 				}
 			}catch(bbT){console.warn("[BB] prompt\u8f6c\u8bd1\u5931\u8d25\uff0c\u7528\u539f\u6587",bbT)}
@@ -71881,13 +71881,14 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
 \u6700\u540E\u4E00\u5757\uFF1A${y}
 \u5F53\u524D\u5171 ${le.length} \u5757`,SillyTavern.POPUP_TYPE.CONFIRM,void 0,{okButton:"\u786E\u8BA4",cancelButton:"\u53D6\u6D88"})===SillyTavern.POPUP_RESULT.AFFIRMATIVE)try{if(H)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K}`);const M=(function(B,T){if(!T.length)return String(B||"");const N=T[T.length-1],P=String(B||"");let U=P.slice(0,N.start)+P.slice(N.end);return U=U.replace(/\n{3,}/g,`
 
-`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully."),console.log("[AA] version 1.0.13")}
+`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully."),console.log("[AA] version 1.0.15")}
 (function(){if(globalThis.__aaErrHook)return;globalThis.__aaErrHook=1;const w=typeof window<"u"?window:globalThis;w.addEventListener("error",ev=>{try{const m="[AA]错误:"+(ev&&ev.message||ev)+(ev&&ev.filename?" @"+String(ev.filename).slice(-24)+":"+ev.lineno:"");(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});w.addEventListener("unhandledrejection",ev=>{try{const r=ev&&ev.reason,m="[AA]异常:"+(r&&r.message||r);(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});})();
 // 插件模式兜底：腳本注入 API 在插件上下文不存在，補空殼
 // ========== 插件模式：Slash Runner globals 兼容層 ==========
 (function _phonePluginShim(){
   const ST=globalThis.SillyTavern||{};
-  const ctx=typeof ST.getContext==='function'?ST.getContext():{};
+  // 新版 ST：SillyTavern 本身就是 context（characters/characterId 直接在上）；TT/舊版：SillyTavern.getContext() 才返回 context
+  const ctx=typeof ST.getContext==='function'?ST.getContext():(ST&&ST.characters?ST:{});
   // 舊版 ST 全局 SillyTavern 只有 {libs,getContext}：補齊守衛依賴的 getCurrentChatId 等
   if(typeof ST.getCurrentChatId!=='function'){
     try{ST.getCurrentChatId=function(){try{return ST.getContext().getCurrentChatId?.()||'';}catch{return'';}};}catch(e){}
@@ -72044,11 +72045,19 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
     };
   }
   // 變量系統（真實現：讀寫 ST 角色卡 extensions.tavern_helper.variables / chat_metadata.variables / 全局）
-  function __freshCtx(){try{return typeof ST.getContext==='function'?ST.getContext():ctx;}catch{return ctx;}}
+  function __freshCtx(){try{return typeof ST.getContext==='function'?ST.getContext():ST;}catch{return ctx;}}
   function __varsRead(opt){
     const t=(opt&&opt.type)||'chat';const c=__freshCtx();
     if(t==='character'){
-      try{return (c.characters&&c.characters[c.characterId]&&c.characters[c.characterId].data&&c.characters[c.characterId].data.extensions&&c.characters[c.characterId].data.extensions.tavern_helper&&c.characters[c.characterId].data.extensions.tavern_helper.variables)||{};}catch{return{}}
+      try{
+        const ch=c.characters&&c.characters[Number(c.characterId)];
+        if(!ch)return{};
+        const d=ch.data;
+        if(d&&d.extensions&&d.extensions.tavern_helper&&d.extensions.tavern_helper.variables)return d.extensions.tavern_helper.variables;
+        // 正常 ST 懒加载：data.extensions 未展开时，从 json_data 完整 JSON 恢复
+        if(ch.json_data){try{const jd=JSON.parse(ch.json_data);const v=jd&&jd.data&&jd.data.extensions&&jd.data.extensions.tavern_helper&&jd.data.extensions.tavern_helper.variables;if(v)return v;}catch{}}
+        return{};
+      }catch{return{}}
     }
     if(t==='global'){
       try{return (c.extensionSettings&&c.extensionSettings.variables&&c.extensionSettings.variables.global)||{};}catch{return{}}
