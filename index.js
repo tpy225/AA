@@ -71867,7 +71867,7 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
 \u6700\u540E\u4E00\u5757\uFF1A${y}
 \u5F53\u524D\u5171 ${le.length} \u5757`,SillyTavern.POPUP_TYPE.CONFIRM,void 0,{okButton:"\u786E\u8BA4",cancelButton:"\u53D6\u6D88"})===SillyTavern.POPUP_RESULT.AFFIRMATIVE)try{if(H)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K}`);const M=(function(B,T){if(!T.length)return String(B||"");const N=T[T.length-1],P=String(B||"");let U=P.slice(0,N.start)+P.slice(N.end);return U=U.replace(/\n{3,}/g,`
 
-`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully."),console.log("[AA] version 1.0.10"),(function(){try{const W="1.0.10";try{toastr.info("AA 已加载 v"+W)}catch{}let __bn=0;const __bi=setInterval(()=>{__bn++;const K=l.querySelector(".phone-container");if(!K){if(__bn>30)clearInterval(__bi);return}clearInterval(__bi);if(!K.querySelector(".aa-ver-badge")){const oe=t.createElement("div");oe.className="aa-ver-badge",oe.textContent="v"+W,oe.style.cssText="position:absolute;top:2px;right:6px;z-index:9999;font-size:9px;line-height:1.2;color:rgba(255,255,255,0.55);background:rgba(0,0,0,0.25);border-radius:6px;padding:1px 5px;pointer-events:none;",K.appendChild(oe)}},500)}catch(W){console.warn("[AA] ver badge fail:",W)}})()}
+`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully."),console.log("[AA] version 1.0.11"),(function(){try{const W="1.0.11";try{toastr.info("AA 已加载 v"+W)}catch{}let __bn=0;const __bi=setInterval(()=>{__bn++;const K=l.querySelector(".phone-container");if(!K){if(__bn>30)clearInterval(__bi);return}clearInterval(__bi);if(!K.querySelector(".aa-ver-badge")){const oe=t.createElement("div");oe.className="aa-ver-badge",oe.textContent="v"+W,oe.style.cssText="position:absolute;top:2px;right:6px;z-index:9999;font-size:9px;line-height:1.2;color:rgba(255,255,255,0.55);background:rgba(0,0,0,0.25);border-radius:6px;padding:1px 5px;pointer-events:none;",K.appendChild(oe)}},500)}catch(W){console.warn("[AA] ver badge fail:",W)}})()}
 (function(){if(globalThis.__aaErrHook)return;globalThis.__aaErrHook=1;const w=typeof window<"u"?window:globalThis;w.addEventListener("error",ev=>{try{const m="[AA]错误:"+(ev&&ev.message||ev)+(ev&&ev.filename?" @"+String(ev.filename).slice(-24)+":"+ev.lineno:"");(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});w.addEventListener("unhandledrejection",ev=>{try{const r=ev&&ev.reason,m="[AA]异常:"+(r&&r.message||r);(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});})();
 // 插件模式兜底：腳本注入 API 在插件上下文不存在，補空殼
 // ========== 插件模式：Slash Runner globals 兼容層 ==========
@@ -72012,7 +72012,7 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
         }
         const c=__freshCtx();
         for(const id of touched){try{c.updateMessageBlock&&c.updateMessageBlock(id,chat[id]);}catch(e){}}
-        return (c.saveChatConditional?c.saveChatConditional():Promise.resolve()).catch(e=>console.warn('[AA] saveChatConditional failed:',e));
+        return __aaSaveChat().catch(e=>console.warn('[AA] saveChatConditional failed:',e));
       }catch(e){console.warn('[AA] setChatMessages failed:',e);return Promise.resolve();}
     };
   }
@@ -72025,7 +72025,7 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
         list=Array.from(new Set(list)).sort((a,b)=>b-a);
         for(const id of list)chat.splice(id,1);
         const c=__freshCtx();
-        return (c.saveChatConditional?c.saveChatConditional():Promise.resolve()).then(()=>{try{c.reloadCurrentChat&&c.reloadCurrentChat();}catch(e){}}).catch(e=>{console.warn('[AA] delete save failed:',e);});
+        return __aaSaveChat().then(()=>{try{c.reloadCurrentChat&&c.reloadCurrentChat();}catch(e){}}).catch(e=>{console.warn('[AA] delete save failed:',e);});
       }catch(e){console.warn('[AA] deleteChatMessages failed:',e);return Promise.resolve();}
     };
   }
@@ -72084,7 +72084,26 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
       try{const es=c.extensionSettings;if(es){es.variables=es.variables||{};es.variables.global=v;c.saveSettingsDebounced&&c.saveSettingsDebounced();}}catch(e){}
       return;
     }
-    try{if(c.chatMetadata){c.chatMetadata.variables=v;c.saveMetadataDebounced&&c.saveMetadataDebounced();}}catch(e){}
+    try{if(c.chatMetadata){c.chatMetadata.variables=v;__aaSaveMeta();}}catch(e){}
+  }
+  // 保存兜底（TT 兼容）：saveChatConditional/saveMetadataDebounced 缺失或失败时降级并吐司可见
+  function __aaSaveFail(api,e){
+    try{const m='聊天保存失败('+api+')：'+((e&&e.message)||'接口缺失')+'，刷新将丢失';
+      console.warn('[AA]',m);
+      if(globalThis.toastr&&globalThis.toastr.error)globalThis.toastr.error(m,'小手机',{timeOut:8000});}catch{}
+  }
+  function __aaSaveChat(){
+    const c=__freshCtx();
+    try{if(typeof c.saveChatConditional==='function'){const p=Promise.resolve(c.saveChatConditional());return p.catch(e=>{console.warn('[AA] saveChatConditional failed:',e);__aaSaveFail('saveChatConditional',e);});}}catch(e){console.warn('[AA] saveChatConditional threw:',e);}
+    try{if(typeof c.saveChat==='function'){const p=Promise.resolve(c.saveChat());return p.catch(e=>{console.warn('[AA] saveChat failed:',e);__aaSaveFail('saveChat',e);});}}catch(e){}
+    __aaSaveFail('none',null);return Promise.resolve();
+  }
+  function __aaSaveMeta(){
+    const c=__freshCtx();
+    try{if(typeof c.saveMetadataDebounced==='function'){c.saveMetadataDebounced();return;}}catch(e){console.warn('[AA] saveMetadataDebounced threw:',e);}
+    try{if(typeof c.saveMetadata==='function'){c.saveMetadata();return;}}catch(e){console.warn('[AA] saveMetadata threw:',e);}
+    try{console.warn('[AA] saveMetadata missing');
+      if(globalThis.toastr&&globalThis.toastr.warning)globalThis.toastr.warning('元数据保存接口缺失（图库/提示词刷新后可能丢失）','小手机',{timeOut:8000});}catch{}
   }
   if(typeof globalThis.getVariables!=='function'){
     globalThis.getVariables=function(opt){try{return JSON.parse(JSON.stringify(__varsRead(opt)));}catch{return{};}};
@@ -72241,7 +72260,7 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
             emit(converted[i].is_user?(c.event_types.MESSAGE_SENT||'message_sent'):(c.event_types.MESSAGE_RECEIVED||'message_received'),id);
           }
         }catch(e){console.warn('[AA] createChatMessages refresh failed:',e);}};
-        return Promise.resolve(refresh()).then(()=>(c.saveChatConditional?c.saveChatConditional():undefined)).catch(e=>{console.warn('[AA] createChatMessages save failed:',e);});
+        return Promise.resolve(refresh()).then(()=>__aaSaveChat()).catch(e=>{console.warn('[AA] createChatMessages save failed:',e);});
       }catch(e){console.warn('[AA] createChatMessages failed:',e);return Promise.resolve();}
     };
   }
