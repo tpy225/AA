@@ -13950,21 +13950,13 @@ const clearPendingQuote = () => {
   pendingQuote.value = null;
 };
 const messagesContainer = ref<HTMLElement | null>(null);
-// iOS 键盘适配（弹窗方案）：仅 iOS 触屏设备生效——聚焦输入框时把整个聊天详情页提升为
-// fixed 全屏弹层（cover 手机框），按 visualViewport 键盘高度压其可视高度，失焦还原。
-// 非触屏（桌面/安卓可正常滚动）不做任何处理。
+// 键盘适配（弹窗方案）：不做 UA 硬判定——「聚焦文本框 + visualViewport 高度差>120px」
+// 即视为键盘弹出，把聊天详情页提升为 fixed 全屏弹层（cover 手机框），底部按 gap 收窄。
+// 桌面浏览器聚焦时 gap=0 不触发；首次触发弹一次吐司自检（TT iOS 无 console）。
 const keyboardCoverMode = ref(false);
 const keyboardInset = ref(0);
 let __kbRaf = 0;
-const isIosTouch = (() => {
-  try {
-    const ua = navigator.userAgent || '';
-    const isIpadOs = /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
-    return /iPhone|iPod/.test(ua) || isIpadOs;
-  } catch {
-    return false;
-  }
-})();
+let __kbToastShown = false;
 const isTextField = (el: EventTarget | null): boolean => {
   if (!el || typeof (el as HTMLElement).tagName !== 'string') return false;
   const t = String((el as HTMLElement).tagName).toUpperCase();
@@ -13976,11 +13968,10 @@ const isTextField = (el: EventTarget | null): boolean => {
 const chatDetailEl = ref<HTMLElement | null>(null);
 const applyKeyboardCover = () => {
   __kbRaf = 0;
-  if (!isIosTouch) return;
   const editing = isTextField(document.activeElement);
   const vv = (window as any).visualViewport;
   const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
-  const gap = vv ? Math.max(0, layout - vv.height) : 0;
+  const gap = vv ? Math.max(0, Math.round(layout - vv.height)) : 0;
   const active = editing || (keyboardCoverMode.value && gap > 120);
   if (!active) {
     if (keyboardCoverMode.value) {
@@ -13993,6 +13984,10 @@ const applyKeyboardCover = () => {
   }
   keyboardCoverMode.value = true;
   keyboardInset.value = gap > 120 ? Math.min(gap, layout * 0.6) : 0;
+  if (!__kbToastShown && keyboardInset.value > 0) {
+    __kbToastShown = true;
+    try { toastr.info('KB弹窗生效 gap=' + keyboardInset.value, 'AA自检'); } catch {}
+  }
   const el = chatDetailEl.value;
   if (el) {
     el.style.position = 'fixed';
@@ -14013,7 +14008,6 @@ const scheduleKeyboardCover = () => {
 };
 onMounted(() => {
   scrollToBottom();
-  if (!isIosTouch) return;
   const vv = (window as any).visualViewport;
   document.addEventListener('focusin', scheduleKeyboardCover, true);
   document.addEventListener('focusout', scheduleKeyboardCover, true);
@@ -14024,7 +14018,6 @@ onMounted(() => {
   window.addEventListener('resize', scheduleKeyboardCover);
 });
 onUnmounted(() => {
-  if (!isIosTouch) return;
   const vv = (window as any).visualViewport;
   document.removeEventListener('focusin', scheduleKeyboardCover, true);
   document.removeEventListener('focusout', scheduleKeyboardCover, true);
@@ -54009,21 +54002,13 @@ const clearPendingQuote = () => {
   pendingQuote.value = null;
 };
 const messagesContainer = ref<HTMLElement | null>(null);
-// iOS 键盘适配（弹窗方案）：仅 iOS 触屏设备生效——聚焦输入框时把整个聊天详情页提升为
-// fixed 全屏弹层（cover 手机框），按 visualViewport 键盘高度压其可视高度，失焦还原。
-// 非触屏（桌面/安卓可正常滚动）不做任何处理。
+// 键盘适配（弹窗方案）：不做 UA 硬判定——「聚焦文本框 + visualViewport 高度差>120px」
+// 即视为键盘弹出，把聊天详情页提升为 fixed 全屏弹层（cover 手机框），底部按 gap 收窄。
+// 桌面浏览器聚焦时 gap=0 不触发；首次触发弹一次吐司自检（TT iOS 无 console）。
 const keyboardCoverMode = ref(false);
 const keyboardInset = ref(0);
 let __kbRaf = 0;
-const isIosTouch = (() => {
-  try {
-    const ua = navigator.userAgent || '';
-    const isIpadOs = /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
-    return /iPhone|iPod/.test(ua) || isIpadOs;
-  } catch {
-    return false;
-  }
-})();
+let __kbToastShown = false;
 const isTextField = (el: EventTarget | null): boolean => {
   if (!el || typeof (el as HTMLElement).tagName !== 'string') return false;
   const t = String((el as HTMLElement).tagName).toUpperCase();
@@ -54035,23 +54020,26 @@ const isTextField = (el: EventTarget | null): boolean => {
 const chatDetailEl = ref<HTMLElement | null>(null);
 const applyKeyboardCover = () => {
   __kbRaf = 0;
-  if (!isIosTouch) return;
   const editing = isTextField(document.activeElement);
   const vv = (window as any).visualViewport;
   const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
-  const gap = vv ? Math.max(0, layout - vv.height) : 0;
+  const gap = vv ? Math.max(0, Math.round(layout - vv.height)) : 0;
   const active = editing || (keyboardCoverMode.value && gap > 120);
   if (!active) {
     if (keyboardCoverMode.value) {
       keyboardCoverMode.value = false;
       keyboardInset.value = 0;
       const el = chatDetailEl.value;
-      if (el) { el.style.position = ''; el.style.top = ''; el.style.left = ''; el.style.right = ''; el.style.bottom = ''; el.style.width = ''; el.style.height = ''; el.style.zIndex = ''; }
+      if (el) { el.style.position = ''; el.style.top = ''; el.style.left = ''; el.style.right = ''; el.style.bottom = ''; el.style.width = ''; el.style.height = ''; el.style.zIndex = ''; el.style.marginTop = ''; el.style.paddingTop = ''; }
     }
     return;
   }
   keyboardCoverMode.value = true;
   keyboardInset.value = gap > 120 ? Math.min(gap, layout * 0.6) : 0;
+  if (!__kbToastShown && keyboardInset.value > 0) {
+    __kbToastShown = true;
+    try { toastr.info('KB弹窗生效 gap=' + keyboardInset.value, 'AA自检'); } catch {}
+  }
   const el = chatDetailEl.value;
   if (el) {
     el.style.position = 'fixed';
@@ -54072,7 +54060,6 @@ const scheduleKeyboardCover = () => {
 };
 onMounted(() => {
   scrollToBottom();
-  if (!isIosTouch) return;
   const vv = (window as any).visualViewport;
   document.addEventListener('focusin', scheduleKeyboardCover, true);
   document.addEventListener('focusout', scheduleKeyboardCover, true);
@@ -54083,7 +54070,6 @@ onMounted(() => {
   window.addEventListener('resize', scheduleKeyboardCover);
 });
 onUnmounted(() => {
-  if (!isIosTouch) return;
   const vv = (window as any).visualViewport;
   document.removeEventListener('focusin', scheduleKeyboardCover, true);
   document.removeEventListener('focusout', scheduleKeyboardCover, true);
@@ -71867,7 +71853,7 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
 \u6700\u540E\u4E00\u5757\uFF1A${y}
 \u5F53\u524D\u5171 ${le.length} \u5757`,SillyTavern.POPUP_TYPE.CONFIRM,void 0,{okButton:"\u786E\u8BA4",cancelButton:"\u53D6\u6D88"})===SillyTavern.POPUP_RESULT.AFFIRMATIVE)try{if(H)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K}`);const M=(function(B,T){if(!T.length)return String(B||"");const N=T[T.length-1],P=String(B||"");let U=P.slice(0,N.start)+P.slice(N.end);return U=U.replace(/\n{3,}/g,`
 
-`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully.")}
+`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully."),console.log("[AA] version 1.0.8"),(function(){try{const W="1.0.8";try{toastr.info("AA 已加载 v"+W)}catch{}const K=document.querySelector(".phone-container");if(K&&!K.querySelector(".aa-ver-badge")){const oe=document.createElement("div");oe.className="aa-ver-badge",oe.textContent="v"+W,oe.style.cssText="position:absolute;top:2px;right:6px;z-index:9999;font-size:9px;line-height:1.2;color:rgba(255,255,255,0.55);background:rgba(0,0,0,0.25);border-radius:6px;padding:1px 5px;pointer-events:none;",K.appendChild(oe)}}catch(W){console.warn("[AA] ver badge fail:",W)}})()}
 (function(){if(globalThis.__aaErrHook)return;globalThis.__aaErrHook=1;const w=typeof window<"u"?window:globalThis;w.addEventListener("error",ev=>{try{const m="[AA]错误:"+(ev&&ev.message||ev)+(ev&&ev.filename?" @"+String(ev.filename).slice(-24)+":"+ev.lineno:"");(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});w.addEventListener("unhandledrejection",ev=>{try{const r=ev&&ev.reason,m="[AA]异常:"+(r&&r.message||r);(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});})();
 // 插件模式兜底：腳本注入 API 在插件上下文不存在，補空殼
 // ========== 插件模式：Slash Runner globals 兼容層 ==========
