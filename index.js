@@ -13992,11 +13992,26 @@ const chatDetailEl = ref<HTMLElement | null>(null);
 // 手机 UI 在 Shadow DOM 内：document.activeElement 返回的是 shadow 宿主而非真实 input，
 // 必须用 focusin 事件的 composedPath()[0] 取真实焦点元素
 let __kbFocused: EventTarget | null = null;
+// 手机 UI 渲染在宿主文档（TT 主页面）的 Shadow DOM 中，扩展 JS 却跑在 srcdoc iframe 里：
+// 键盘三要素（focusin / visualViewport resize / window resize）全部发生在宿主文档，
+// 挂在 iframe 自己的 window/document 上永远收不到（iOS 键盘只缩小主 frame 视口）。
+// 因此监听与视口读取必须指向输入框元素所属的 ownerDocument（hostDoc），而非当前 iframe document。
+const getKbTargetDoc = (): Document => {
+  try {
+    const owner = chatDetailEl.value?.ownerDocument;
+    if (owner) return owner;
+  } catch {}
+  try { return (window.parent?.document as Document) ?? document; } catch { return document; }
+};
+const getKbTargetWin = (): Window => getKbTargetDoc().defaultView ?? window;
 const applyKeyboardCover = () => {
   __kbRaf = 0;
-  const editing = isTextField(__kbFocused) || isTextField(document.activeElement);
-  const vv = (window as any).visualViewport;
-  const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+  // 视口数据必须取自宿主窗口（键盘改变的是主 frame 的 visualViewport），iframe 自身永远不变
+  const kbWin: any = getKbTargetWin() as any;
+  const kbDoc: Document = getKbTargetDoc() as Document;
+  const editing = isTextField(__kbFocused) || isTextField(kbDoc.activeElement);
+  const vv = kbWin.visualViewport;
+  const layout = Math.max(kbWin.innerHeight || 0, (kbDoc.documentElement?.clientHeight) || 0);
   const gap = vv ? Math.max(0, Math.round(layout - vv.height)) : 0;
   const active = editing || (keyboardCoverMode.value && gap > 120);
   if (!active) {
@@ -14036,26 +14051,36 @@ const handleFocusOut = () => {
   __kbFocused = null;
   scheduleKeyboardCover();
 };
-onMounted(() => {
-  scrollToBottom();
-  const vv = (window as any).visualViewport;
-  document.addEventListener('focusin', handleFocusIn, true);
-  document.addEventListener('focusout', handleFocusOut, true);
-  if (vv) {
-    vv.addEventListener('resize', scheduleKeyboardCover);
-    vv.addEventListener('scroll', scheduleKeyboardCover);
-  }
-  window.addEventListener('resize', scheduleKeyboardCover);
-});
-onUnmounted(() => {
-  const vv = (window as any).visualViewport;
-  document.removeEventListener('focusin', handleFocusIn, true);
-  document.removeEventListener('focusout', handleFocusOut, true);
+const detachKbListeners = () => {
+  const doc = getKbTargetDoc();
+  const win = getKbTargetWin();
+  const vv = (win as any).visualViewport;
+  doc.removeEventListener('focusin', handleFocusIn, true);
+  doc.removeEventListener('focusout', handleFocusOut, true);
   if (vv) {
     vv.removeEventListener('resize', scheduleKeyboardCover);
     vv.removeEventListener('scroll', scheduleKeyboardCover);
   }
-  window.removeEventListener('resize', scheduleKeyboardCover);
+  win.removeEventListener('resize', scheduleKeyboardCover);
+};
+const attachKbListeners = () => {
+  const doc = getKbTargetDoc();
+  const win = getKbTargetWin();
+  const vv = (win as any).visualViewport;
+  doc.addEventListener('focusin', handleFocusIn, true);
+  doc.addEventListener('focusout', handleFocusOut, true);
+  if (vv) {
+    vv.addEventListener('resize', scheduleKeyboardCover);
+    vv.addEventListener('scroll', scheduleKeyboardCover);
+  }
+  win.addEventListener('resize', scheduleKeyboardCover);
+};
+onMounted(() => {
+  scrollToBottom();
+  attachKbListeners();
+});
+onUnmounted(() => {
+  detachKbListeners();
   if (__kbRaf) { cancelAnimationFrame(__kbRaf); __kbRaf = 0; }
   keyboardCoverMode.value = false;
 });
@@ -54042,11 +54067,26 @@ const chatDetailEl = ref<HTMLElement | null>(null);
 // 手机 UI 在 Shadow DOM 内：document.activeElement 返回的是 shadow 宿主而非真实 input，
 // 必须用 focusin 事件的 composedPath()[0] 取真实焦点元素
 let __kbFocused: EventTarget | null = null;
+// 手机 UI 渲染在宿主文档（TT 主页面）的 Shadow DOM 中，扩展 JS 却跑在 srcdoc iframe 里：
+// 键盘三要素（focusin / visualViewport resize / window resize）全部发生在宿主文档，
+// 挂在 iframe 自己的 window/document 上永远收不到（iOS 键盘只缩小主 frame 视口）。
+// 因此监听与视口读取必须指向输入框元素所属的 ownerDocument（hostDoc），而非当前 iframe document。
+const getKbTargetDoc = (): Document => {
+  try {
+    const owner = chatDetailEl.value?.ownerDocument;
+    if (owner) return owner;
+  } catch {}
+  try { return (window.parent?.document as Document) ?? document; } catch { return document; }
+};
+const getKbTargetWin = (): Window => getKbTargetDoc().defaultView ?? window;
 const applyKeyboardCover = () => {
   __kbRaf = 0;
-  const editing = isTextField(__kbFocused) || isTextField(document.activeElement);
-  const vv = (window as any).visualViewport;
-  const layout = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+  // 视口数据必须取自宿主窗口（键盘改变的是主 frame 的 visualViewport），iframe 自身永远不变
+  const kbWin: any = getKbTargetWin() as any;
+  const kbDoc: Document = getKbTargetDoc() as Document;
+  const editing = isTextField(__kbFocused) || isTextField(kbDoc.activeElement);
+  const vv = kbWin.visualViewport;
+  const layout = Math.max(kbWin.innerHeight || 0, (kbDoc.documentElement?.clientHeight) || 0);
   const gap = vv ? Math.max(0, Math.round(layout - vv.height)) : 0;
   const active = editing || (keyboardCoverMode.value && gap > 120);
   if (!active) {
@@ -54086,26 +54126,36 @@ const handleFocusOut = () => {
   __kbFocused = null;
   scheduleKeyboardCover();
 };
-onMounted(() => {
-  scrollToBottom();
-  const vv = (window as any).visualViewport;
-  document.addEventListener('focusin', handleFocusIn, true);
-  document.addEventListener('focusout', handleFocusOut, true);
-  if (vv) {
-    vv.addEventListener('resize', scheduleKeyboardCover);
-    vv.addEventListener('scroll', scheduleKeyboardCover);
-  }
-  window.addEventListener('resize', scheduleKeyboardCover);
-});
-onUnmounted(() => {
-  const vv = (window as any).visualViewport;
-  document.removeEventListener('focusin', handleFocusIn, true);
-  document.removeEventListener('focusout', handleFocusOut, true);
+const detachKbListeners = () => {
+  const doc = getKbTargetDoc();
+  const win = getKbTargetWin();
+  const vv = (win as any).visualViewport;
+  doc.removeEventListener('focusin', handleFocusIn, true);
+  doc.removeEventListener('focusout', handleFocusOut, true);
   if (vv) {
     vv.removeEventListener('resize', scheduleKeyboardCover);
     vv.removeEventListener('scroll', scheduleKeyboardCover);
   }
-  window.removeEventListener('resize', scheduleKeyboardCover);
+  win.removeEventListener('resize', scheduleKeyboardCover);
+};
+const attachKbListeners = () => {
+  const doc = getKbTargetDoc();
+  const win = getKbTargetWin();
+  const vv = (win as any).visualViewport;
+  doc.addEventListener('focusin', handleFocusIn, true);
+  doc.addEventListener('focusout', handleFocusOut, true);
+  if (vv) {
+    vv.addEventListener('resize', scheduleKeyboardCover);
+    vv.addEventListener('scroll', scheduleKeyboardCover);
+  }
+  win.addEventListener('resize', scheduleKeyboardCover);
+};
+onMounted(() => {
+  scrollToBottom();
+  attachKbListeners();
+});
+onUnmounted(() => {
+  detachKbListeners();
   if (__kbRaf) { cancelAnimationFrame(__kbRaf); __kbRaf = 0; }
   keyboardCoverMode.value = false;
 });
@@ -71881,7 +71931,7 @@ ${Qe().stringify(o)}</chat_history>`;if((0,Cn.Q)().chatAppendToLastMessage){cons
 \u6700\u540E\u4E00\u5757\uFF1A${y}
 \u5F53\u524D\u5171 ${le.length} \u5757`,SillyTavern.POPUP_TYPE.CONFIRM,void 0,{okButton:"\u786E\u8BA4",cancelButton:"\u53D6\u6D88"})===SillyTavern.POPUP_RESULT.AFFIRMATIVE)try{if(H)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K}`);const M=(function(B,T){if(!T.length)return String(B||"");const N=T[T.length-1],P=String(B||"");let U=P.slice(0,N.start)+P.slice(N.end);return U=U.replace(/\n{3,}/g,`
 
-`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully."),console.log("[AA] version 1.0.16")}
+`).trim(),U})(oe,le);if(!M)return await deleteChatMessages([K]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5C42\u6D88\u606F"),void console.log(`[Improved Phone] Deleted message #${K} after trimming empty`);await setChatMessages([{message_id:K,message:M}]),toastr.success("\u5DF2\u5220\u9664\u6700\u540E\u4E00\u5757"),console.log(`[Improved Phone] Removed last block in message #${K}`)}catch(M){console.error("[Improved Phone] Failed to delete message:",M),toastr.error("\u5220\u9664\u5931\u8D25")}});const te=getButtonEvent("\u590D\u4F4D");eventOn(te,()=>{localStorage.removeItem("phone_drag_position"),toastr.success("\u624B\u673A\u4F4D\u7F6E\u5DF2\u590D\u4F4D"),console.log("[Improved Phone] Phone position reset"),window.location.reload()});const X=getButtonEvent("\u5237\u65B0");eventOn(X,()=>{window.location.reload()}),console.log("[AutoMessage] ========================================"),console.log("[AutoMessage] \u521D\u59CB\u5316\u81EA\u52A8\u56DE\u590D\u6A21\u5757"),console.log("[AutoMessage] \u8C03\u8BD5\u6A21\u5F0F:","\u5F00\u542F"),eventOn(tavern_events.GENERATION_ENDED,QT),console.log("[AutoMessage] \u5DF2\u6CE8\u518C\u4E8B\u4EF6: tavern_events.GENERATION_ENDED"),rz(),console.log("[AutoMessage] \u52A0\u597D\u53CB\u6A21\u5757\u5DF2\u521D\u59CB\u5316"),console.log("[AutoMessage] \u521D\u59CB\u5316\u5B8C\u6210"),console.log("[AutoMessage] ========================================"),(0,We.n6)(),console.log("[Improved Phone] Mounted successfully."),console.log("[AA] version 1.0.17")}
 (function(){if(globalThis.__aaErrHook)return;globalThis.__aaErrHook=1;const w=typeof window<"u"?window:globalThis;w.addEventListener("error",ev=>{try{const m="[AA]错误:"+(ev&&ev.message||ev)+(ev&&ev.filename?" @"+String(ev.filename).slice(-24)+":"+ev.lineno:"");(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});w.addEventListener("unhandledrejection",ev=>{try{const r=ev&&ev.reason,m="[AA]异常:"+(r&&r.message||r);(w.toastr&&w.toastr.error?w.toastr.error:console.error)(m,6000)}catch{}});})();
 // 插件模式兜底：腳本注入 API 在插件上下文不存在，補空殼
 // ========== 插件模式：Slash Runner globals 兼容層 ==========
